@@ -19,7 +19,11 @@ describe("session crypto", () => {
 
   it("returns null when the ciphertext is tampered or the secret differs", () => {
     const sealed = sealSession(envelope, SECRET);
-    const flipped = sealed.slice(0, -1) + (sealed.endsWith("a") ? "b" : "a");
+    // Flip a real ciphertext byte: the last base64url character can carry
+    // only padding bits, so editing it may not change the bytes at all.
+    const raw = Buffer.from(sealed, "base64url");
+    raw[raw.length - 1] ^= 0x01;
+    const flipped = raw.toString("base64url");
     expect(openSession(flipped, SECRET)).toBeNull();
     expect(openSession(sealed, `${SECRET}-other-secret-value`)).toBeNull();
     expect(openSession("not-a-seal", SECRET)).toBeNull();
