@@ -16,12 +16,12 @@ import { readSession } from "./session-cookie";
  */
 export async function checkActionTenant(orgSlug: unknown): Promise<ActionFailure | null> {
   const config = tryReadRuntimeConfig();
-  if (!config) return failure("unavailable", null, null);
-  if (typeof orgSlug !== "string") return failure("mismatch", null, null);
+  if (!config) return failure("unavailable");
+  if (typeof orgSlug !== "string") return failure("mismatch");
   const expected = config.organizations.get(orgSlug);
   const session = await readSession();
-  if (!session) return failure("unauthenticated", null, null);
-  if (!expected || session.organizationId !== expected) return failure("mismatch", null, null);
+  if (!session) return failure("unauthenticated");
+  if (!expected || session.organizationId !== expected) return failure("mismatch");
   return null;
 }
 
@@ -54,16 +54,15 @@ export function inputFailure<T>(error: z.ZodError<T>): ActionFailure {
     const key = issue.path.join(".") || "form";
     fieldErrors[key] ??= issue.message;
   }
-  return { ...failure("input", null, null), fieldErrors };
+  return { ...failure("input"), fieldErrors };
 }
 
-function failure(
-  kind: ActionFailure["kind"],
-  code: string | null,
-  correlationId: string | null,
-): ActionFailure {
-  return { ok: false, kind, code, correlationId, message: failureMessage(kind, code) };
+export function failure(kind: ActionFailure["kind"]): ActionFailure {
+  return { ok: false, kind, code: null, correlationId: null, message: failureMessage(kind, null) };
 }
+
+/** For malformed ids: answered locally, never sent to the API as a path. */
+export const notFoundFailure: ActionFailure = failure("not-found");
 
 export function isUuid(value: unknown): value is string {
   return (
