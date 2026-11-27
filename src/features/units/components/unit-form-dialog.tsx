@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormError } from "@/components/patterns/form-error";
@@ -38,7 +38,7 @@ export function UnitFormDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
-  const key = useRef(newIdempotencyKey());
+  const [key, setKey] = useState(newIdempotencyKey);
   const handle = useActionHandler();
   const form = useForm<UnitInput>({
     resolver: zodResolver(unitInputSchema),
@@ -54,17 +54,17 @@ export function UnitFormDialog({
     const result =
       mode.kind === "create"
         ? await handle(
-            () => createUnitAction(orgSlug, { ...values, parentId: mode.parent?.id ?? null }, key.current),
+            () => createUnitAction(orgSlug, { ...values, parentId: mode.parent?.id ?? null }, key),
             `${values.name} created.`,
           )
         : await handle(() => {
             const patch: { name?: string; classification?: string } = {};
             if (values.name !== mode.name) patch.name = values.name;
             if (values.classification !== mode.classification) patch.classification = values.classification;
-            return updateUnitAction(orgSlug, mode.unitId, patch, key.current);
+            return updateUnitAction(orgSlug, mode.unitId, patch, key);
           }, "Unit updated.");
     if (result.ok) {
-      key.current = newIdempotencyKey();
+      setKey(newIdempotencyKey());
       setOpen(false);
       if (mode.kind === "create") form.reset();
     } else {

@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRightIcon, CircleCheckIcon, SearchIcon, TriangleAlertIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormError, Notice } from "@/components/patterns/form-error";
@@ -161,8 +161,8 @@ function DetailsStep({
   const [withMembership, setWithMembership] = useState(false);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
   // One key per intent: a double submit or retry of the same person replays safely.
-  const personKey = useRef(newIdempotencyKey());
-  const membershipKey = useRef(newIdempotencyKey());
+  const [personKey] = useState(newIdempotencyKey);
+  const [membershipKey] = useState(newIdempotencyKey);
   const form = useForm<CreatePersonInput>({
     resolver: zodResolver(createPersonInputSchema),
     defaultValues: { fullName: initialName, phone: "" },
@@ -171,7 +171,7 @@ function DetailsStep({
 
   const submit = form.handleSubmit(async (values) => {
     setFailure(null);
-    const person = await registerPersonAction(scope.orgSlug, values, personKey.current);
+    const person = await registerPersonAction(scope.orgSlug, values, personKey);
     if (!person.ok) {
       setFailure(person);
       if (person.fieldErrors?.fullName) form.setError("fullName", { message: person.fieldErrors.fullName });
@@ -186,7 +186,7 @@ function DetailsStep({
     const membership = await registerMembershipAction(
       scope.orgSlug,
       person.data.id,
-      membershipKey.current,
+      membershipKey,
     );
     onDone({
       person: person.data,

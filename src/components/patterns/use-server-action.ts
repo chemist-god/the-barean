@@ -64,6 +64,8 @@ export function handleFailure(failure: ActionFailure, refresh: () => void) {
     const match = /^\/o\/([a-z0-9-]+)/.exec(window.location.pathname);
     const login = match ? `/o/${match[1]}/login` : "/login";
     const returnTo = window.location.pathname + window.location.search;
+    // Full navigation on purpose: it discards the in-memory query cache.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- see above
     window.location.assign(`${login}?returnTo=${encodeURIComponent(returnTo)}`);
     return;
   }

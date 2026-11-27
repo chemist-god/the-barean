@@ -40,6 +40,8 @@ export async function AppDocument({
       className={`${serverModeClass(preference)} ${fontVariables}`}
       suppressHydrationWarning
     >
+      {/* App Router root layout: a plain <head> is correct here (next/head is Pages Router). */}
+      {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
