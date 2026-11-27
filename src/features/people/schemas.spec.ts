@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createPersonBody,
+  createPersonInputSchema,
   directoryHref,
-  parseCreatePerson,
   parseDirectoryQuery,
   peopleListPath,
-} from "./people";
+} from "./schemas";
 
 describe("people directory query", () => {
   it("drops a blank search and keeps a cursor", () => {
@@ -34,16 +35,15 @@ describe("people directory query", () => {
 });
 
 describe("create person input", () => {
-  it("omits an empty phone and keeps the name", () => {
-    expect(parseCreatePerson({ fullName: " Ama Mensah ", phone: "  " })).toEqual({
-      ok: true,
-      body: { fullName: "Ama Mensah" },
-    });
+  it("omits an empty phone and trims the name", () => {
+    const parsed = createPersonInputSchema.parse({ fullName: " Ama Mensah ", phone: "  " });
+    expect(createPersonBody(parsed)).toEqual({ fullName: "Ama Mensah" });
   });
 
-  it("refuses a phone with letters", () => {
-    expect(parseCreatePerson({ fullName: "Ama Mensah", phone: "call me" }).ok).toBe(
-      false,
-    );
+  it("refuses a phone with letters and an empty name", () => {
+    expect(
+      createPersonInputSchema.safeParse({ fullName: "Ama Mensah", phone: "call me" }).success,
+    ).toBe(false);
+    expect(createPersonInputSchema.safeParse({ fullName: " ", phone: "" }).success).toBe(false);
   });
 });

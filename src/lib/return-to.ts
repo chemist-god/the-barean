@@ -24,10 +24,8 @@ export function safeReturnPath(value: string | null | undefined): string | null 
   if (!pathname.startsWith("/") || pathname.startsWith("//") || pathname.includes("\\")) {
     return null;
   }
-  if (
-    url.pathname === "/api/session/refresh" ||
-    url.pathname.startsWith("/api/session/refresh/")
-  ) {
+  // Never bounce back into an API route (refresh loops, JSON endpoints).
+  if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
     return null;
   }
   return `${url.pathname}${url.search}`;
