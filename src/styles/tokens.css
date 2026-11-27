@@ -1,0 +1,163 @@
+/*
+ * Shared tokens: geometry, status, destructive, chart and layering.
+ * Tenants cannot override these (BRAND-AND-TOKENS 3 and 4). Tenant themes in
+ * ./themes define the brand-dependent semantic colors for light and dark.
+ * Values are plain hex so contrast.spec.ts can verify every pair we render.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-solid-foreground: var(--destructive-solid-foreground);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-canvas: var(--brand-canvas);
+  --color-brand-highlight: var(--brand-highlight);
+  --color-brand-scrim: var(--brand-scrim);
+  --color-brand-on-scrim: var(--brand-on-scrim);
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-active: var(--rail-active);
+  --color-rail-active-foreground: var(--rail-active-foreground);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-neutral: var(--neutral);
+  --color-neutral-surface: var(--neutral-surface);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Geometry: 6 small, 8 control (rounded-lg), 12 card (rounded-xl), 16 overlay. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+
+  --shadow-subtle: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-overlay: 0 8px 24px rgb(15 23 42 / 0.12);
+}
+
+:root {
+  --radius: 8px;
+
+  --success: #166534;
+  --success-surface: #dcfce7;
+  --warning: #92400e;
+  --warning-surface: #fef3c7;
+  --info: #1d4ed8;
+  --info-surface: #dbeafe;
+  --neutral: #475569;
+  --neutral-surface: #f1f5f9;
+  --destructive: #b91c1c;
+  --destructive-solid-foreground: #ffffff;
+  --destructive-surface: #fee2e2;
+
+  --chart-1: #2563eb;
+  --chart-2: #0f766e;
+  --chart-3: #9333ea;
+  --chart-4: #b45309;
+  --chart-5: #be185d;
+}
+
+.dark {
+  --success: #86efac;
+  --success-surface: #153524;
+  --warning: #fcd34d;
+  --warning-surface: #422b12;
+  --info: #93c5fd;
+  --info-surface: #1e3455;
+  --neutral: #cbd5e1;
+  --neutral-surface: #253247;
+  --destructive: #fca5a5;
+  --destructive-solid-foreground: #451f24;
+  --destructive-surface: #451f24;
+
+  --chart-1: #93c5fd;
+  --chart-2: #5eead4;
+  --chart-3: #d8b4fe;
+  --chart-4: #fcd34d;
+  --chart-5: #f9a8d4;
+}
+
+/* Font presets are code-owned; the tenant registry picks one (data-font). */
+[data-font="plus-jakarta-sans"] {
+  --font-brand: var(--font-plus-jakarta-sans);
+}
+[data-font="inter"] {
+  --font-brand: var(--font-inter);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/*
+ * Unlayered on purpose: beats component outline-none utilities so every
+ * keyboard focus shows the same 2px ring token (DS-011). The removed focus
+ * ring in DESIGN.md is rejected.
+ */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

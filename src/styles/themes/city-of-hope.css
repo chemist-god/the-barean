@@ -1,0 +1,79 @@
+/*
+ * City of Hope (BRAND-AND-TOKENS 3; architecture lock v0.2 6).
+ * Primary #206E8C, navy #1C274C, secondary #0E467F, powder #BCD3DD on brand
+ * surfaces only, canvas #F4F8FA, white cards. Gold #F2B05E is a small
+ * non-text accent. No gradients.
+ */
+[data-tenant="city-of-hope"] {
+  --background: #f4f8fa;
+  --foreground: #1c274c;
+  --card: #ffffff;
+  --card-foreground: #1c274c;
+  --popover: #ffffff;
+  --popover-foreground: #1c274c;
+  --primary: #206e8c;
+  --primary-foreground: #ffffff;
+  --primary-hover: #19566e;
+  --secondary: #e4edf1;
+  --secondary-foreground: #1c274c;
+  --muted: #e4edf1;
+  --muted-foreground: #475569;
+  --accent: #e4edf1;
+  --accent-foreground: #1c274c;
+  --border: #d1dee5;
+  --input: #64748b;
+  --ring: #206e8c;
+  --brand-canvas: #bcd3dd;
+  --brand-highlight: #f2b05e;
+  --brand-scrim: #1c274c;
+  --brand-on-scrim: #ffffff;
+  --rail: #1c274c;
+  --rail-foreground: #bcd3dd;
+  --rail-active: #bcd3dd;
+  --rail-active-foreground: #1c274c;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c274c;
+  --sidebar-primary: #206e8c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4edf1;
+  --sidebar-accent-foreground: #1c274c;
+  --sidebar-border: #d1dee5;
+  --sidebar-ring: #206e8c;
+}
+
+[data-tenant="city-of-hope"].dark {
+  --background: #101b26;
+  --foreground: #f1f5f9;
+  --card: #192a37;
+  --card-foreground: #f1f5f9;
+  --popover: #192a37;
+  --popover-foreground: #f1f5f9;
+  --primary: #7abcd6;
+  --primary-foreground: #101b26;
+  --primary-hover: #a2d5e7;
+  --secondary: #263b49;
+  --secondary-foreground: #f1f5f9;
+  --muted: #263b49;
+  --muted-foreground: #c4d4de;
+  --accent: #294958;
+  --accent-foreground: #e4edf1;
+  --border: #354b59;
+  --input: #91a9b8;
+  --ring: #7abcd6;
+  --brand-canvas: #263b49;
+  --brand-highlight: #f2b05e;
+  --brand-scrim: #0b141d;
+  --brand-on-scrim: #ffffff;
+  --rail: #0b141d;
+  --rail-foreground: #bcd3dd;
+  --rail-active: #7abcd6;
+  --rail-active-foreground: #101b26;
+  --sidebar: #192a37;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: #7abcd6;
+  --sidebar-primary-foreground: #101b26;
+  --sidebar-accent: #294958;
+  --sidebar-accent-foreground: #e4edf1;
+  --sidebar-border: #354b59;
+  --sidebar-ring: #7abcd6;
+}

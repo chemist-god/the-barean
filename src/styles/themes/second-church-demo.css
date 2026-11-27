@@ -1,0 +1,77 @@
+/*
+ * Synthetic second tenant. Exists to prove a tenant can change primary,
+ * canvas and logo (initials fallback) without component changes.
+ */
+[data-tenant="second-church-demo"] {
+  --background: #faf7f8;
+  --foreground: #2a1520;
+  --card: #ffffff;
+  --card-foreground: #2a1520;
+  --popover: #ffffff;
+  --popover-foreground: #2a1520;
+  --primary: #9f1239;
+  --primary-foreground: #ffffff;
+  --primary-hover: #7f0e2d;
+  --secondary: #f5e8ec;
+  --secondary-foreground: #2a1520;
+  --muted: #f5e8ec;
+  --muted-foreground: #574450;
+  --accent: #f5e8ec;
+  --accent-foreground: #2a1520;
+  --border: #ead7dd;
+  --input: #6b5a63;
+  --ring: #9f1239;
+  --brand-canvas: #f3d9e0;
+  --brand-highlight: #d4a017;
+  --brand-scrim: #2a1520;
+  --brand-on-scrim: #ffffff;
+  --rail: #2a1520;
+  --rail-foreground: #f3d9e0;
+  --rail-active: #f3d9e0;
+  --rail-active-foreground: #2a1520;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #2a1520;
+  --sidebar-primary: #9f1239;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f5e8ec;
+  --sidebar-accent-foreground: #2a1520;
+  --sidebar-border: #ead7dd;
+  --sidebar-ring: #9f1239;
+}
+
+[data-tenant="second-church-demo"].dark {
+  --background: #1a1015;
+  --foreground: #f8eef1;
+  --card: #261820;
+  --card-foreground: #f8eef1;
+  --popover: #261820;
+  --popover-foreground: #f8eef1;
+  --primary: #fda4af;
+  --primary-foreground: #1a1015;
+  --primary-hover: #fecdd3;
+  --secondary: #3a2430;
+  --secondary-foreground: #f8eef1;
+  --muted: #3a2430;
+  --muted-foreground: #dcc7cf;
+  --accent: #46283a;
+  --accent-foreground: #f8eef1;
+  --border: #4a3340;
+  --input: #a8909c;
+  --ring: #fda4af;
+  --brand-canvas: #3a2430;
+  --brand-highlight: #d4a017;
+  --brand-scrim: #120a0e;
+  --brand-on-scrim: #ffffff;
+  --rail: #120a0e;
+  --rail-foreground: #f3d9e0;
+  --rail-active: #fda4af;
+  --rail-active-foreground: #1a1015;
+  --sidebar: #261820;
+  --sidebar-foreground: #f8eef1;
+  --sidebar-primary: #fda4af;
+  --sidebar-primary-foreground: #1a1015;
+  --sidebar-accent: #46283a;
+  --sidebar-accent-foreground: #f8eef1;
+  --sidebar-border: #4a3340;
+  --sidebar-ring: #fda4af;
+}
