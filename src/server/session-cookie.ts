@@ -3,10 +3,11 @@ import "server-only";
 import { cookies } from "next/headers";
 
 import { readRuntimeConfig, tryReadRuntimeConfig } from "./config";
+import { SESSION_COOKIE, sessionCookieOptions } from "./session-cookie-name";
 import { openSession, sealSession, type SessionEnvelope } from "./session-crypto";
 
-export const SESSION_COOKIE = "coh_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+const production = process.env.NODE_ENV === "production";
 
 export async function readSession(): Promise<SessionEnvelope | null> {
   const config = tryReadRuntimeConfig();
@@ -17,27 +18,19 @@ export async function readSession(): Promise<SessionEnvelope | null> {
   return openSession(value, config.sessionSecret);
 }
 
+/** Only callable from a Server Action or Route Handler. */
 export async function writeSessionCookie(envelope: SessionEnvelope): Promise<void> {
   const config = readRuntimeConfig();
   const store = await cookies();
   store.set(
     SESSION_COOKIE,
     sealSession(envelope, config.sessionSecret),
-    cookieOptions(MAX_AGE_SECONDS),
+    sessionCookieOptions(production, MAX_AGE_SECONDS),
   );
 }
 
+/** Only callable from a Server Action or Route Handler. */
 export async function clearSessionCookie(): Promise<void> {
   const store = await cookies();
-  store.set(SESSION_COOKIE, "", cookieOptions(0));
-}
-
-function cookieOptions(maxAge: number) {
-  return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-    maxAge,
-  };
+  store.set(SESSION_COOKIE, "", sessionCookieOptions(production, 0));
 }

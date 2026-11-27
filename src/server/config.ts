@@ -1,3 +1,4 @@
+import { parseTrustedHops } from "./client-ip";
 import {
   parseOrganizations,
   type OrganizationMap,
@@ -14,12 +15,15 @@ type RuntimeEnv = {
   BACKEND_URL?: string;
   SESSION_SECRET?: string;
   ORGANIZATIONS?: string;
+  TRUSTED_PROXY_HOPS?: string;
 };
 
 export type RuntimeConfig = {
   backendUrl: string;
   sessionSecret: string;
   organizations: OrganizationMap;
+  /** Proxies in front of Next.js that append to X-Forwarded-For. 0 = none. */
+  trustedProxyHops: number;
 };
 
 export function readRuntimeConfig(
@@ -38,7 +42,15 @@ export function readRuntimeConfig(
       error instanceof Error ? error.message : "ORGANIZATIONS is invalid.";
     throw new ConfigError(message);
   }
-  return { backendUrl, sessionSecret, organizations };
+  let trustedProxyHops: number;
+  try {
+    trustedProxyHops = parseTrustedHops(env.TRUSTED_PROXY_HOPS);
+  } catch (error) {
+    throw new ConfigError(
+      error instanceof Error ? error.message : "TRUSTED_PROXY_HOPS is invalid.",
+    );
+  }
+  return { backendUrl, sessionSecret, organizations, trustedProxyHops };
 }
 
 export function tryReadRuntimeConfig(

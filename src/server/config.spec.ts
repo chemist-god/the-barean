@@ -13,6 +13,17 @@ describe("readRuntimeConfig", () => {
     });
     expect(config.backendUrl).toBe("http://127.0.0.1:5000");
     expect(config.organizations.get("city-of-hope-demo")).toBe(HOPE);
+    expect(config.trustedProxyHops).toBe(0);
+  });
+
+  it("reads trusted proxy hops and rejects junk", () => {
+    const env = {
+      BACKEND_URL: "http://127.0.0.1:5000",
+      SESSION_SECRET: SECRET,
+      ORGANIZATIONS: `city-of-hope-demo=${HOPE}`,
+    };
+    expect(readRuntimeConfig({ ...env, TRUSTED_PROXY_HOPS: "1" }).trustedProxyHops).toBe(1);
+    expect(() => readRuntimeConfig({ ...env, TRUSTED_PROXY_HOPS: "all" })).toThrow(ConfigError);
   });
 
   it("rejects a short secret and a URL with a path", () => {
