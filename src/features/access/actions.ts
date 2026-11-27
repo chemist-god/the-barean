@@ -18,9 +18,11 @@ import {
   grantSchema,
   invitationInputSchema,
   invitationSchema,
+  presetResultSchema,
   type Access,
   type Grant,
   type Invitation,
+  type PresetResult,
 } from "./schemas";
 
 /** The token in the result is shown once to the administrator and never stored. */
@@ -114,6 +116,30 @@ export async function revokeGrantAction(
     method: "POST",
     schema: grantSchema,
     expect: [200],
+    idempotencyKey: idempotencyKeyFrom(key),
+  });
+}
+
+/**
+ * POST /access/{id}/presets. All-or-nothing: either every missing action of the
+ * preset is granted as an ordinary DIRECT grant, or nothing is (403
+ * CANNOT_DELEGATE_UNHELD_ACTION). No preset is stored on the account.
+ */
+export async function applyPresetAction(
+  orgSlug: string,
+  accessId: string,
+  preset: string,
+  key: string,
+): Promise<ActionResult<PresetResult>> {
+  if (!isUuid(accessId) || !/^[A-Z_]{1,64}$/.test(preset)) return notFoundFailure;
+  const body: RequestBody<"/api/v1/access/{accessId}/presets", "post"> = {
+    preset: preset as RequestBody<"/api/v1/access/{accessId}/presets", "post">["preset"],
+  };
+  return tenantWrite(orgSlug, `/api/v1/access/${accessId}/presets`, {
+    method: "POST",
+    body,
+    schema: presetResultSchema,
+    expect: [200, 201],
     idempotencyKey: idempotencyKeyFrom(key),
   });
 }

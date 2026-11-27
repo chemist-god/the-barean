@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
@@ -12,16 +12,24 @@ import { cn } from "@/lib/utils";
 export function RouteTabs({
   label,
   tabs,
+  matchSearch = false,
 }: {
   label: string;
   tabs: { href: string; label: string; exact?: boolean }[];
+  /** Tabs that differ only by a `status` query parameter. */
+  matchSearch?: boolean;
 }) {
   const pathname = usePathname() ?? "";
+  const search = useSearchParams();
+  const rawStatus = search?.get("status")?.toLowerCase() ?? "";
+  const currentStatus = rawStatus === "pending" ? "" : rawStatus;
   return (
     <nav aria-label={label} className="-mx-4 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
       <ul className="flex min-w-max gap-1">
         {tabs.map((tab) => {
-          const active = tab.exact ? pathname === tab.href : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+          const active = matchSearch
+            ? (new URL(tab.href, "http://x").searchParams.get("status") ?? "") === currentStatus
+            : tab.exact ? pathname === tab.href : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (
             <li key={tab.href}>
               <Link

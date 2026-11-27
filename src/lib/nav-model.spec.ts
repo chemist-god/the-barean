@@ -85,7 +85,7 @@ describe("navigationFor presets", () => {
     expect(keys(presets["people clerk"])).toEqual(["home", "people"]);
   });
 
-  it("auditor reads everything but cannot reach roles", () => {
+  it("auditor reads everything, including roles (read-only)", () => {
     expect(workspaces(presets.auditor)).toEqual(["operations", "administration"]);
     expect(keys(presets.auditor)).toEqual([
       "home",
@@ -94,6 +94,7 @@ describe("navigationFor presets", () => {
       "units",
       "admin-overview",
       "access",
+      "roles",
       "audit",
     ]);
   });
@@ -123,5 +124,16 @@ describe("path helpers", () => {
     expect(holdsForUnit(presets["unit coordinator"], "participation.approve", UNIT)).toBe(true);
     expect(holdsForUnit(presets["unit coordinator"], "participation.approve", "other")).toBe(false);
     expect(holdsForUnit(org("participation.approve"), "participation.approve", "any")).toBe(true);
+  });
+});
+
+describe("Stage B screens", () => {
+  it("are no longer marked pending", () => {
+    const items = flatItems(navigationFor(presets["organization administrator"]));
+    expect(items.filter((item) => item.pending).map((item) => item.key)).toEqual([]);
+  });
+
+  it("roles needs access.read; access.grant alone reaches access but not roles", () => {
+    expect(keys(org("access.grant"))).toEqual(["home", "admin-overview", "access"]);
   });
 });

@@ -7,7 +7,9 @@ import { PageBody } from "@/components/patterns/page-body";
 import { PageHeader, Section } from "@/components/patterns/page-header";
 import { StatusBadge } from "@/components/patterns/status-badge";
 import { pageTenant } from "@/components/shells/tenant-gate";
-import { getAccess } from "@/features/access/api";
+import { getAccess, listPresets } from "@/features/access/api";
+import { ApplyPresetDialog } from "@/features/access/components/apply-preset";
+import { presetGrantsToCreate } from "@/features/access/schemas";
 import {
   GrantDialog,
   GrantList,
@@ -41,9 +43,10 @@ export default async function AccessDetailPage({
     );
   }
   const item = access.data;
-  const [units, person] = await Promise.all([
+  const [units, person, presets] = await Promise.all([
     can(caller, "unit.read") ? unitTree(true) : null,
     item.personId && can(caller, "person.read") ? getPerson(item.personId) : null,
+    can(caller, "access.grant") && can(caller, "access.read") ? listPresets() : null,
   ]);
   const names = units?.ok ? unitNames(units.data.items) : new Map<string, string>();
   const unitOptions = units?.ok
@@ -82,7 +85,20 @@ export default async function AccessDetailPage({
         description={self ? "This is your own account. You cannot change your own access." : undefined}
         actions={
           canGrant && !self ? (
-            <StatusActions scope={scope} accessId={item.id} email={item.email} status={item.status} />
+            <div className="flex flex-wrap gap-2">
+              {presets?.ok && presets.data.items.length > 0 ? (
+                <ApplyPresetDialog
+                  orgSlug={orgSlug}
+                  accessId={item.id}
+                  email={item.email}
+                  presets={presets.data.items}
+                  toCreate={Object.fromEntries(
+                    presets.data.items.map((preset) => [preset.key, presetGrantsToCreate(preset, item)]),
+                  )}
+                />
+              ) : null}
+              <StatusActions scope={scope} accessId={item.id} email={item.email} status={item.status} />
+            </div>
           ) : null
         }
       />

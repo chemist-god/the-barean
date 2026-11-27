@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageBody } from "@/components/patterns/page-body";
 import { PageHeader } from "@/components/patterns/page-header";
 import { pageTenant } from "@/components/shells/tenant-gate";
-import { listAccess } from "@/features/access/api";
+import { organizationSummary } from "@/features/dashboard/api";
 import { SummaryCard, type SummaryValue } from "@/features/dashboard/components/summary-card";
 import { can } from "@/server/shell-context";
 
@@ -16,16 +16,13 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
   if (!result.ok) return result.gate;
   const { caller, orgSlug } = result.tenant;
   const base = `/o/${orgSlug}/admin`;
-  const access = can(caller, "access.read") ? await listAccess() : null;
+  const summary = await organizationSummary();
 
-  const count = (status: "ACTIVE" | "INVITED" | "DISABLED", context: string): SummaryValue =>
-    !access
-      ? { state: "forbidden" }
-      : access.ok
-        ? { state: "value", value: access.data.items.filter((a) => a.status === status).length, context }
-        : access.kind === "forbidden"
-          ? { state: "forbidden" }
-          : { state: "unavailable" };
+  const count = (key: "active" | "invited" | "disabled", context: string): SummaryValue => {
+    if (!summary.ok) return summary.kind === "forbidden" ? { state: "forbidden" } : { state: "unavailable" };
+    const access = summary.data.access;
+    return access === null ? { state: "forbidden" } : { state: "value", value: access[key], context };
+  };
 
   return (
     <PageBody>
@@ -34,9 +31,9 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
         description="Who can sign in, what they may do, and what changed."
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <SummaryCard label="Active accounts" icon={KeyRoundIcon} summary={count("ACTIVE", "Can sign in now")} />
-        <SummaryCard label="Open invitations" icon={KeyRoundIcon} summary={count("INVITED", "Not yet accepted")} />
-        <SummaryCard label="Disabled accounts" icon={KeyRoundIcon} summary={count("DISABLED", "Cannot sign in")} />
+        <SummaryCard label="Active accounts" icon={KeyRoundIcon} summary={count("active", "Can sign in now")} />
+        <SummaryCard label="Open invitations" icon={KeyRoundIcon} summary={count("invited", "Not yet accepted")} />
+        <SummaryCard label="Disabled accounts" icon={KeyRoundIcon} summary={count("disabled", "Cannot sign in")} />
       </div>
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[
@@ -48,18 +45,18 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
             text: "Invite people, link accounts to person records, grant and revoke actions.",
           },
           {
-            show: can(caller, "access.grant"),
+            show: can(caller, "access.read") || can(caller, "access.grant"),
             href: `${base}/roles`,
             icon: ShieldCheckIcon,
             title: "Roles",
-            text: "Apply role presets as ordinary grants. Arriving with the presets API.",
+            text: "Role presets: named bundles of actions, applied as ordinary grants.",
           },
           {
             show: can(caller, "audit.read"),
             href: `${base}/audit`,
             icon: ScrollTextIcon,
             title: "Audit log",
-            text: "Every write, sign-in and denial for this organization. Arriving with the audit API.",
+            text: "Every write, sign-in and denial in this organization, kept for 120 days.",
           },
         ]
           .filter((item) => item.show)

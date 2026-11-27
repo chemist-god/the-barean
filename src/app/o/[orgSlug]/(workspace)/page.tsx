@@ -16,11 +16,11 @@ import { EmptyState } from "@/components/patterns/states";
 import { NAV_ICONS } from "@/components/shells/nav-icons";
 import { pageTenant } from "@/components/shells/tenant-gate";
 import { brandForSlug, fallbackBrand } from "@/config/tenants";
-import { listAccess } from "@/features/access/api";
+import { organizationSummary } from "@/features/dashboard/api";
+import type { OrganizationSummary } from "@/features/dashboard/schemas";
 import { HomeHero } from "@/features/dashboard/components/home-hero";
 import { SummaryCard, type SummaryValue } from "@/features/dashboard/components/summary-card";
-import { unitTree } from "@/features/units/api";
-import { countUnits } from "@/features/units/view-models";
+import { formatCount } from "@/lib/format";
 import { flatItems, navigationFor } from "@/lib/nav-model";
 import { can } from "@/server/shell-context";
 
@@ -33,30 +33,18 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
   const base = `/o/${orgSlug}`;
   const brand = brandForSlug(orgSlug) ?? fallbackBrand(caller.organization.name);
 
-  // Stage A: only counts an allowed list endpoint can give. Stage B wires the
-  // organization summary endpoint for people and pending registrations.
-  const [units, access] = await Promise.all([
-    can(caller, "unit.read") ? unitTree(false) : null,
-    can(caller, "access.read") ? listAccess() : null,
-  ]);
-  const unitSummary: SummaryValue = !units
-    ? { state: "forbidden" }
-    : units.ok
-      ? { state: "value", value: countUnits(units.data.items), context: "Active units, including sub-units" }
-      : units.kind === "forbidden"
-        ? { state: "forbidden" }
-        : { state: "unavailable" };
-  const accessSummary: SummaryValue = !access
-    ? { state: "forbidden" }
-    : access.ok
-      ? {
-          state: "value",
-          value: access.data.items.filter((item) => item.status === "ACTIVE").length,
-          context: "Active accounts with access",
-        }
-      : access.kind === "forbidden"
-        ? { state: "forbidden" }
-        : { state: "unavailable" };
+  // One summary call; a null section is hidden from this caller (never 0).
+  // 403 means no figure is visible at all: the cards are left out.
+  const summary = await organizationSummary();
+  const figure = <T,>(
+    pick: (data: OrganizationSummary) => T | null,
+    toValue: (section: T) => SummaryValue,
+  ): SummaryValue => {
+    if (!summary.ok) return summary.kind === "forbidden" ? { state: "forbidden" } : { state: "unavailable" };
+    const section = pick(summary.data);
+    return section === null ? { state: "forbidden" } : toValue(section);
+  };
+  const showCards = summary.ok || summary.kind !== "forbidden";
 
   const shortcuts = flatItems(navigationFor(caller.grants)).filter((item) => item.path !== "");
   const showUnitLinks = can(caller, "unit.read");
@@ -65,34 +53,52 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
     <PageBody>
       <div>
         <HomeHero brand={brand} organizationName={caller.organization.name} email={caller.email} />
-        <div className="relative -mt-14 grid grid-cols-1 gap-4 px-3 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
-          <SummaryCard
-            label="People"
-            icon={UsersIcon}
-            summary={{ state: "pending", reason: "Counts arrive with the organization summary." }}
-            href={can(caller, "person.read") ? `${base}/people` : undefined}
-            linkLabel="Open people"
-          />
-          <SummaryCard
-            label="Registrations awaiting approval"
-            icon={IdCardIcon}
-            summary={{ state: "pending", reason: "Arrives with the approval queue." }}
-          />
-          <SummaryCard
-            label="Units"
-            icon={NetworkIcon}
-            summary={unitSummary}
-            href={showUnitLinks ? `${base}/units` : undefined}
-            linkLabel="Open units"
-          />
-          <SummaryCard
-            label="Accounts"
-            icon={KeyRoundIcon}
-            summary={accessSummary}
-            href={can(caller, "access.read") ? `${base}/admin/access` : undefined}
-            linkLabel="Open access"
-          />
-        </div>
+        {showCards ? (
+          <div className="relative -mt-14 grid grid-cols-1 gap-4 px-3 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
+            <SummaryCard
+              label="People"
+              icon={UsersIcon}
+              summary={figure((d) => d.people, (p) => ({ state: "value", value: p.total, context: "People recorded" }))}
+              href={can(caller, "person.read") ? `${base}/people` : undefined}
+              linkLabel="Open people"
+            />
+            <SummaryCard
+              label="Registrations awaiting approval"
+              icon={IdCardIcon}
+              summary={figure((d) => d.memberships, (m) => ({
+                state: "value",
+                value: m.pending,
+                context: `${formatCount(m.active)} active members`,
+              }))}
+              href={can(caller, "membership.read") ? `${base}/memberships` : undefined}
+              linkLabel="Review registrations"
+            />
+            <SummaryCard
+              label="Units"
+              icon={NetworkIcon}
+              summary={figure((d) => d.units, (u) => ({
+                state: "value",
+                value: u.active,
+                context: `Active units · ${formatCount(u.archived)} archived`,
+              }))}
+              href={showUnitLinks ? `${base}/units` : undefined}
+              linkLabel="Open units"
+            />
+            <SummaryCard
+              label="Accounts"
+              icon={KeyRoundIcon}
+              summary={figure((d) => d.access, (a) => ({
+                state: "value",
+                value: a.active,
+                context: `Active · ${formatCount(a.invited)} invited`,
+              }))}
+              href={can(caller, "access.read") ? `${base}/admin/access` : undefined}
+              linkLabel="Open access"
+            />
+          </div>
+        ) : (
+          <div className="h-4" aria-hidden />
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

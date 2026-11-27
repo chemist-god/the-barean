@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { apiRequest } from "@/server/api/client";
 
-import { accessListSchema, accessSchema } from "./schemas";
+import { accessListSchema, accessSchema, presetListSchema } from "./schemas";
 
 export function listAccess() {
   return apiRequest("/api/v1/access", { schema: accessListSchema });
@@ -19,3 +19,5 @@ export const getAccess = cache((accessId: string) => {
   }
   return apiRequest(`/api/v1/access/${accessId}`, { schema: accessSchema });
 });
+
+export const listPresets = cache(() => apiRequest("/api/v1/access/presets", { schema: presetListSchema }));

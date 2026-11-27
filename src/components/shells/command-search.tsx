@@ -145,13 +145,9 @@ export function CommandSearch({ context }: { context: ShellContext }) {
                   <div className="px-2 py-3 text-sm text-muted-foreground">No people match.</div>
                 ) : null}
                 {people.data?.more ? (
-                  <CommandItem
-                    value="people-all"
-                    onSelect={() => go(`${base}/people?search=${encodeURIComponent(query)}`)}
-                  >
-                    <SearchIcon aria-hidden />
-                    See all results in People
-                  </CommandItem>
+                  <div className="px-2 py-2 text-xs text-muted-foreground">
+                    More people match. Type more of the name.
+                  </div>
                 ) : null}
               </CommandGroup>
             </>
