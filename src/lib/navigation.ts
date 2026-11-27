@@ -11,19 +11,20 @@ export type NavItem = {
  */
 export function navigationFor(caller: Caller, orgSlug: string): NavItem[] {
   const items: NavItem[] = [{ href: `/o/${orgSlug}`, label: "Home" }];
-  if (orgWide(caller, "person.read")) {
+  if (holdsOrganizationWide(caller, "person.read")) {
     items.push({ href: `/o/${orgSlug}/people`, label: "People" });
   }
-  if (orgWide(caller, "unit.read")) {
+  if (holdsOrganizationWide(caller, "unit.read")) {
     items.push({ href: `/o/${orgSlug}/units`, label: "Units" });
   }
-  if (orgWide(caller, "access.read")) {
+  if (holdsOrganizationWide(caller, "access.read")) {
     items.push({ href: `/o/${orgSlug}/admin/access`, label: "Access" });
   }
   return items;
 }
 
-function orgWide(caller: Caller, action: string): boolean {
+/** Presentation only. The API still decides whether the action is allowed. */
+export function holdsOrganizationWide(caller: Caller, action: string): boolean {
   return caller.grants.some(
     (grant) => grant.action === action && grant.unitId === null,
   );
