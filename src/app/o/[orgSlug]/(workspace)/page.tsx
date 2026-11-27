@@ -79,7 +79,7 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
               summary={figure((d) => d.units, (u) => ({
                 state: "value",
                 value: u.active,
-                context: `Active units · ${formatCount(u.archived)} archived`,
+                context: `Active units Â· ${formatCount(u.archived)} archived`,
               }))}
               href={showUnitLinks ? `${base}/units` : undefined}
               linkLabel="Open units"
@@ -90,7 +90,7 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
               summary={figure((d) => d.access, (a) => ({
                 state: "value",
                 value: a.active,
-                context: `Active · ${formatCount(a.invited)} invited`,
+                context: `Active Â· ${formatCount(a.invited)} invited`,
               }))}
               href={can(caller, "access.read") ? `${base}/admin/access` : undefined}
               linkLabel="Open access"
