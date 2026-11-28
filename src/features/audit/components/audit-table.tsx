@@ -172,7 +172,7 @@ export function AuditTable({
   return (
     <div className="flex flex-col gap-3">
       <div className="rounded-xl border bg-card">
-        <table className="hidden w-full text-sm md:table">
+        <table className="hidden w-full text-sm xl:table">
           <caption className="sr-only">Audit entries, newest first</caption>
           <thead>
             <tr className="border-b text-left text-xs text-muted-foreground">
@@ -218,7 +218,7 @@ export function AuditTable({
             ))}
           </tbody>
         </table>
-        <ul className="divide-y md:hidden" aria-label="Audit entries, newest first">
+        <ul className="divide-y xl:hidden" aria-label="Audit entries, newest first">
           {entries.map((entry) => (
             <li key={entry.id} className="flex flex-col gap-1.5 px-4 py-3">
               <div className="flex items-start justify-between gap-2">
