@@ -25,7 +25,7 @@ export function SignInForm({ slug, returnTo }: { slug: string; returnTo: string 
   const invalid = Boolean(state.error);
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="slug" value={slug} />
       {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       {state.error ? <FormError message={state.error} /> : null}
@@ -46,7 +46,7 @@ export function SignInForm({ slug, returnTo }: { slug: string; returnTo: string 
         </Field>
         <PasswordField invalid={invalid} />
       </FieldGroup>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" className="rounded-full" disabled={pending}>
         {pending ? <Spinner /> : null}
         Sign in
       </Button>
