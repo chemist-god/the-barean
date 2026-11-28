@@ -58,19 +58,7 @@ export default async function OrganizationLoginPage({
   const returnTo = requested && requested.startsWith(`/o/${orgSlug}/`) ? requested : null;
 
   return (
-    <AuthShell
-      brand={brand}
-      title="Sign in"
-      description={`Use the email and password for your ${brand.shortName} account.`}
-      footer={
-        <span>
-          Not your organization?{" "}
-          <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
-            Choose another
-          </Link>
-        </span>
-      }
-    >
+    <AuthShell brand={brand}>
       <SignInForm slug={orgSlug} returnTo={returnTo} />
     </AuthShell>
   );
