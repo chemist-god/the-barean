@@ -38,7 +38,7 @@ export default async function UnitsPage({
         actions={
           <>
             <Button asChild variant="outline" size="sm">
-              <Link href={showArchived ? base : `${base}?archived=1`} aria-pressed={showArchived}>
+              <Link href={showArchived ? base : `${base}?archived=1`}>
                 <ArchiveIcon aria-hidden />
                 {showArchived ? "Hide archived" : "Show archived"}
               </Link>
