@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { PageBody } from "@/components/patterns/page-body";
 import { PageHeader } from "@/components/patterns/page-header";
+import { ForbiddenState } from "@/components/patterns/states";
 import { pageTenant } from "@/components/shells/tenant-gate";
 import { organizationSummary } from "@/features/dashboard/api";
 import { SummaryCard, type SummaryValue } from "@/features/dashboard/components/summary-card";
@@ -16,6 +17,15 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
   if (!result.ok) return result.gate;
   const { caller, orgSlug } = result.tenant;
   const base = `/o/${orgSlug}/admin`;
+  // The overview is an administration screen. A unit-scoped or grantless
+  // account must see the forbidden state, not empty figures.
+  if (!can(caller, "access.read") && !can(caller, "access.grant") && !can(caller, "audit.read")) {
+    return (
+      <PageBody>
+        <ForbiddenState />
+      </PageBody>
+    );
+  }
   const summary = await organizationSummary();
 
   const count = (key: "active" | "invited" | "disabled", context: string): SummaryValue => {

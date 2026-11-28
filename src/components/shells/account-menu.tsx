@@ -24,7 +24,7 @@ export function AccountMenu({ context }: { context: ShellContext }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="rounded-full">
-          <Avatar className="size-8">
+          <Avatar className="size-8" aria-hidden>
             <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
               {initial}
             </AvatarFallback>
