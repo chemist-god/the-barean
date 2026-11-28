@@ -27,10 +27,21 @@ export const test = base.extend<TestOptions>({
     await use(account && existsSync(stateFile(account)) ? stateFile(account) : undefined);
   },
   context: async ({ context, theme, baseURL, account }, use) => {
+    // The Next.js dev indicator floats over the rail's collapse button; it is
+    // not product UI, so tests (and review screenshots) do not see it.
+    await context.addInitScript(() => {
+      const hide = () =>
+        document.querySelectorAll<HTMLElement>("nextjs-portal").forEach((el) => {
+          el.style.display = "none";
+        });
+      new MutationObserver(hide).observe(document, { childList: true, subtree: true });
+    });
+    // A stored session may carry another mode from an earlier test; the project's mode wins.
+    await context.clearCookies({ name: "theme" });
     await context.addCookies([{ name: "theme", value: theme, url: baseURL! }]);
     if (account && tokenIsOld(account)) {
       // Access tokens live 15 minutes. Renew once up front (the app's own
-      // refresh flow) so the test itself never lands on "Renewing…".
+      // refresh flow) so the test itself never lands on "Renewingâ€¦".
       const page = await context.newPage();
       await page.goto(`/o/${ACCOUNTS[account].org}`);
       await expect(page.getByRole("button", { name: /^Account:/ })).toBeVisible({ timeout: 60_000 });
