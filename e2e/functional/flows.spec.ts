@@ -50,7 +50,7 @@ test.describe("admin flows", () => {
 
     // Visible as ACTIVE with a member code.
     await page.goto(`${personUrl}/membership`);
-    await expect(page.locator("main").getByText("Member", { exact: true })).toBeVisible();
+    await expect(page.locator('main [data-slot="badge"]', { hasText: /^Member$/ })).toBeVisible();
     await expect(page.locator("main").getByText(/Member code/)).toBeVisible();
     await expect(page.locator("main code").first()).toHaveText(/\S+/);
 
@@ -130,10 +130,11 @@ test.describe("audit", () => {
       await page.getByLabel("Outcome").selectOption("DENIED");
       await page.getByRole("button", { name: "Apply" }).click();
       await expect(page).toHaveURL(/outcome=DENIED/);
-      const main = page.locator("main");
-      await expect(main.getByText("Denied").first()).toBeVisible();
-      await expect(main.getByText("Succeeded")).toHaveCount(0);
-      await expect(main.getByText("Failed", { exact: true })).toHaveCount(0);
+      // Outcome badges in the visible entries (table on desktop).
+      const badges = page.locator('main table [data-slot="badge"]');
+      await expect(badges.first()).toHaveText("Denied");
+      const outcomes = new Set((await badges.allInnerTexts()).map((text) => text.trim()));
+      expect([...outcomes]).toEqual(["Denied"]);
     });
   });
 });
