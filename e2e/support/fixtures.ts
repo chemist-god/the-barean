@@ -23,10 +23,10 @@ export type TestOptions = {
 export const test = base.extend<TestOptions>({
   theme: ["light", { option: true }],
   account: [null, { option: true }],
-  storageState: async ({ account }, use) => {
-    await use(account && existsSync(stateFile(account)) ? stateFile(account) : undefined);
+  storageState: async ({ account }, provide) => {
+    await provide(account && existsSync(stateFile(account)) ? stateFile(account) : undefined);
   },
-  context: async ({ context, theme, baseURL, account }, use) => {
+  context: async ({ context, theme, baseURL, account }, provide) => {
     // The Next.js dev indicator floats over the rail's collapse button; it is
     // not product UI, so tests (and review screenshots) do not see it.
     await context.addInitScript(() => {
@@ -49,7 +49,7 @@ export const test = base.extend<TestOptions>({
       await context.storageState({ path: stateFile(account) });
       markFresh(account);
     }
-    await use(context);
+    await provide(context);
     if (account) {
       const cookies = await context.cookies();
       if (cookies.some((cookie) => cookie.name === "coh_session")) {
