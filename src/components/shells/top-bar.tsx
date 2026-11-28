@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 import { flatItems, activeItemKey, workspaceForPath } from "@/lib/nav-model";
 
 import { AccountMenu } from "./account-menu";
@@ -72,8 +73,9 @@ export function TopBar({ context }: { context: ShellContext }) {
         <MenuIcon aria-hidden />
       </Button>
       <Breadcrumb className="hidden min-w-0 flex-1 md:block">
-        <BreadcrumbList>
-          <BreadcrumbItem>
+        <BreadcrumbList className="flex-nowrap">
+          {/* Below 1280px only the last two levels show, so the bar never wraps. */}
+          <BreadcrumbItem className={cn(crumbs.length > 1 && "hidden xl:inline-flex")}>
             {crumbs.length === 0 ? (
               <BreadcrumbPage>Home</BreadcrumbPage>
             ) : (
@@ -82,20 +84,26 @@ export function TopBar({ context }: { context: ShellContext }) {
               </BreadcrumbLink>
             )}
           </BreadcrumbItem>
-          {crumbs.map((crumb, index) => (
-            <Fragment key={`${crumb.label}-${index}`}>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                {crumb.href && index < crumbs.length - 1 ? (
-                  <BreadcrumbLink asChild>
-                    <Link href={crumb.href}>{crumb.label}</Link>
-                  </BreadcrumbLink>
-                ) : (
-                  <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                )}
-              </BreadcrumbItem>
-            </Fragment>
-          ))}
+          {crumbs.map((crumb, index) => {
+            const last = index === crumbs.length - 1;
+            const collapsible = index < crumbs.length - 2;
+            return (
+              <Fragment key={`${crumb.label}-${index}`}>
+                <BreadcrumbSeparator className={cn(!last && "hidden xl:inline-flex")} />
+                <BreadcrumbItem className={cn("min-w-0", collapsible && "hidden xl:inline-flex")}>
+                  {crumb.href && !last ? (
+                    <BreadcrumbLink asChild>
+                      <Link href={crumb.href} className="truncate">
+                        {crumb.label}
+                      </Link>
+                    </BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              </Fragment>
+            );
+          })}
         </BreadcrumbList>
       </Breadcrumb>
       <div className="flex min-w-0 flex-1 justify-center md:flex-[2]">
