@@ -36,6 +36,19 @@ const OUTCOME = {
   FAILED: { label: "Failed", variant: "destructive", icon: CircleXIcon },
 } as const;
 
+/** Lets a long email wrap after "@" instead of mid-word. */
+function breakableEmail(label: string): React.ReactNode {
+  const at = label.indexOf("@");
+  if (at < 0) return label;
+  return (
+    <>
+      {label.slice(0, at + 1)}
+      <wbr />
+      {label.slice(at + 1)}
+    </>
+  );
+}
+
 function relative(iso: string, now: number): string {
   const minutes = Math.round((now - Date.parse(iso)) / 60_000);
   if (minutes < 1) return "just now";
@@ -179,7 +192,7 @@ export function AuditTable({
                     <span className="block">{relative(entry.createdAt, renderedAt)}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">{formatDateTime(entry.createdAt)}</span>
                   </td>
-                  <td className="px-4 py-3 break-all">{actorLabel(entry.actor)}</td>
+                  <td className="px-4 py-3 break-words">{breakableEmail(actorLabel(entry.actor))}</td>
                   <td className="px-4 py-3">{describe(entry)}</td>
                   <td className="px-4 py-3">{outcome(entry)}</td>
                   <td className="px-4 py-3">{resource(entry)}</td>
@@ -213,7 +226,7 @@ export function AuditTable({
                 {outcome(entry)}
               </div>
               <span className="flex flex-col text-sm text-muted-foreground">
-                <span className="break-all">{actorLabel(entry.actor)}</span>
+                <span className="break-words">{breakableEmail(actorLabel(entry.actor))}</span>
                 <span>
                   {relative(entry.createdAt, renderedAt)} · <time dateTime={entry.createdAt}>{formatDateTime(entry.createdAt)}</time>
                 </span>
