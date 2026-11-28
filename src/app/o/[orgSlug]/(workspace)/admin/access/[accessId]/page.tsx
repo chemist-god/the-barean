@@ -102,7 +102,7 @@ export default async function AccessDetailPage({
           ) : null
         }
       />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Section title="Account">
           <div className="flex flex-col gap-4">
             <DetailList
