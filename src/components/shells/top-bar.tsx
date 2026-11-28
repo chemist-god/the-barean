@@ -2,6 +2,7 @@
 
 import { MenuIcon } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import {
   Breadcrumb,
@@ -82,7 +83,7 @@ export function TopBar({ context }: { context: ShellContext }) {
             )}
           </BreadcrumbItem>
           {crumbs.map((crumb, index) => (
-            <span key={`${crumb.label}-${index}`} className="contents">
+            <Fragment key={`${crumb.label}-${index}`}>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
                 {crumb.href && index < crumbs.length - 1 ? (
@@ -93,7 +94,7 @@ export function TopBar({ context }: { context: ShellContext }) {
                   <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
                 )}
               </BreadcrumbItem>
-            </span>
+            </Fragment>
           ))}
         </BreadcrumbList>
       </Breadcrumb>
