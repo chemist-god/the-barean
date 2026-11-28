@@ -106,7 +106,7 @@ export function TopBar({ context }: { context: ShellContext }) {
           })}
         </BreadcrumbList>
       </Breadcrumb>
-      <div className="flex min-w-0 flex-1 justify-center md:flex-[2]">
+      <div className="flex min-w-0 flex-1 justify-center xl:flex-[2]">
         <CommandSearch context={context} />
       </div>
       <div className="flex flex-1 items-center justify-end gap-1">
