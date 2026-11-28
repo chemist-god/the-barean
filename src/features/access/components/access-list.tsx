@@ -56,6 +56,7 @@ export function AccessList({ orgSlug, rows }: { orgSlug: string; rows: AccessRow
       columns={columns}
       getRowId={(row) => row.id}
       caption="Accounts with access"
+      tableFrom="xl"
       mobileRow={(row) => (
         <Link href={`/o/${orgSlug}/admin/access/${row.id}`} className="flex flex-col gap-1">
           <span className="flex items-center justify-between gap-2">

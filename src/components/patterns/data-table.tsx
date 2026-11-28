@@ -28,6 +28,7 @@ export function DataTable<T extends object>({
   caption,
   mobileRow,
   className,
+  tableFrom = "md",
 }: {
   data: T[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- column value types vary per column
@@ -36,6 +37,8 @@ export function DataTable<T extends object>({
   caption: string;
   mobileRow: (row: T) => React.ReactNode;
   className?: string;
+  /** Width from which the table shows; below it, the record list. Wide tables use "xl". */
+  tableFrom?: "md" | "xl";
 }) {
   const table = useTable({
     features: dataTableFeatures,
@@ -46,7 +49,7 @@ export function DataTable<T extends object>({
 
   return (
     <div className={cn("rounded-xl border bg-card", className)}>
-      <div className="hidden md:block">
+      <div className={cn("hidden", tableFrom === "md" ? "md:block" : "xl:block")}>
         <Table>
           <caption className="sr-only">{caption}</caption>
           <TableHeader>
@@ -77,7 +80,7 @@ export function DataTable<T extends object>({
           </TableBody>
         </Table>
       </div>
-      <ul aria-label={caption} className="divide-y md:hidden">
+      <ul aria-label={caption} className={cn("divide-y", tableFrom === "md" ? "md:hidden" : "xl:hidden")}>
         {data.map((row) => (
           <li key={getRowId(row)} className="px-4 py-3">
             {mobileRow(row)}
