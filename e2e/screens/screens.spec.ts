@@ -51,8 +51,8 @@ const anyH1 = async (page: Page) => {
 const fixed = (p: string) => async () => p;
 
 const SCREENS: Screen[] = [
-  { name: "login", account: null, path: fixed(`/o/${ORG}/login`), ready: h1("Sign in") },
-  { name: "login-second-church", account: null, path: fixed(`/o/${ORG2}/login`), ready: h1("Sign in") },
+  { name: "login", account: null, path: fixed(`/o/${ORG}/login`), ready: h1("City of Hope") },
+  { name: "login-second-church", account: null, path: fixed(`/o/${ORG2}/login`), ready: h1("Second Church (demo)") },
   { name: "home", account: "admin", path: fixed(`/o/${ORG}`), ready: h1(/City of Hope/) },
   { name: "people", account: "admin", path: fixed(`/o/${ORG}/people`), ready: h1("People") },
   { name: "people-new", account: "admin", path: fixed(`/o/${ORG}/people/new`), ready: h1("Add a person") },
