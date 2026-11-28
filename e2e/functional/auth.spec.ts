@@ -27,7 +27,7 @@ test.describe("signed out", () => {
   test("an unsafe or foreign returnTo is dropped", async ({ page }) => {
     for (const unsafe of ["https://evil.example/x", "//evil.example/x", `/o/${ORG2}/people`, "/\\evil.example"]) {
       await page.goto(`/o/${ORG}/login?returnTo=${encodeURIComponent(unsafe)}`);
-      await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "City of Hope" })).toBeVisible();
       await expect(page.locator('input[name="returnTo"]')).toHaveCount(0);
     }
   });
