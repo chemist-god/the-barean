@@ -9,7 +9,10 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "api:types": "node scripts/api-types.mjs"
+    "api:types": "node scripts/api-types.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:functional": "playwright test --project=functional",
+    "test:e2e:screens": "playwright test --project=*-light --project=*-dark"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.9",
@@ -31,6 +34,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
