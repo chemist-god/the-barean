@@ -2,7 +2,7 @@
 
 import { SearchIcon, UserIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -37,12 +37,33 @@ export function CommandSearch({ context }: { context: ShellContext }) {
   const items = flatItems(context.workspaces);
   const base = `/o/${context.orgSlug}`;
   const query = normalizeSearch(input);
+  // Where focus goes back to on close. Radix only restores focus to a
+  // DialogTrigger; this palette also opens from the keyboard shortcut.
+  const returnFocus = useRef<HTMLElement | null>(null);
 
+  const show = () => {
+    const active = document.activeElement;
+    returnFocus.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    setOpen(true);
+  };
+
+  const hide = () => {
+    setOpen(false);
+    setInput("");
+  };
+
+  // Latest handlers for the window shortcut listener, which is bound once.
+  const latest = useRef({ open, show, hide });
+  useEffect(() => {
+    latest.current = { open, show, hide };
+  });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        setOpen((value) => !value);
+        const { open: isOpen, show: doShow, hide: doHide } = latest.current;
+        if (isOpen) doHide();
+        else doShow();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -50,6 +71,7 @@ export function CommandSearch({ context }: { context: ShellContext }) {
   }, []);
 
   const go = (href: string) => {
+    returnFocus.current = null;
     setOpen(false);
     setInput("");
     router.push(href);
@@ -59,24 +81,29 @@ export function CommandSearch({ context }: { context: ShellContext }) {
     <>
       <Button
         variant="outline"
-        onClick={() => setOpen(true)}
+        onClick={show}
         className="h-10 w-full max-w-md justify-start gap-2 bg-card px-3 font-normal text-muted-foreground"
-        aria-label={context.canSearchPeople ? "Search people and pages" : "Go to a page"}
       >
         <SearchIcon aria-hidden />
-        <span className="truncate">
+        <span className="truncate sm:hidden">{context.canSearchPeople ? "Search…" : "Go to…"}</span>
+        <span className="hidden truncate sm:inline">
           {context.canSearchPeople ? "Search people and pages…" : "Go to…"}
         </span>
-        <KbdGroup className="ml-auto hidden sm:inline-flex">
+        <KbdGroup aria-hidden className="ml-auto hidden sm:inline-flex">
           <Kbd>Ctrl</Kbd>
           <Kbd>K</Kbd>
         </KbdGroup>
       </Button>
       <CommandDialog
         open={open}
-        onOpenChange={(next) => {
-          setOpen(next);
-          if (!next) setInput("");
+        onOpenChange={(next) => (next ? show() : hide())}
+        onCloseAutoFocus={(event) => {
+          const target = returnFocus.current;
+          returnFocus.current = null;
+          if (target?.isConnected) {
+            event.preventDefault();
+            target.focus();
+          }
         }}
         title="Search"
         description={
