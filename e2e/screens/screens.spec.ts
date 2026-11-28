@@ -190,6 +190,7 @@ test.describe("shell", () => {
       await expect(page.locator('[data-slot="sidebar"] [data-sidebar="menu"]').first()).toBeHidden();
       const overflow = await horizontalOverflow(page);
       expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+      await page.evaluate(() => window.scrollTo(0, 0));
       if (SHOT_WIDTHS.has(w)) await shoot(page, testInfo, "shell-collapsed");
       await page.getByRole("button", { name: "Expand sections" }).click();
       await expect(page.getByRole("button", { name: "Collapse sections" })).toBeVisible();
