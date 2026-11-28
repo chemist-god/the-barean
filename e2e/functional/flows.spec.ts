@@ -51,7 +51,7 @@ test.describe("admin flows", () => {
     // Visible as ACTIVE with a member code.
     await page.goto(`${personUrl}/membership`);
     await expect(page.locator('main [data-slot="badge"]', { hasText: /^Member$/ })).toBeVisible();
-    await expect(page.locator("main").getByText(/Member code/)).toBeVisible();
+    await expect(page.locator("main").getByText(/Member code/).first()).toBeVisible();
     await expect(page.locator("main code").first()).toHaveText(/\S+/);
 
     await page.goto(`/o/${ORG}/memberships?status=active`);
