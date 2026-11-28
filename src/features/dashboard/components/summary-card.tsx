@@ -27,7 +27,7 @@ export function SummaryCard({
   linkLabel?: string;
 }) {
   return (
-    <div className="flex min-h-36 flex-col gap-3 rounded-xl border bg-card p-4 shadow-subtle sm:p-5">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-subtle sm:min-h-36 sm:p-5">
       <div className="flex items-center gap-2.5">
         <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
           <Icon className="size-4.5" aria-hidden />

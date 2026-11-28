@@ -212,8 +212,11 @@ export function AuditTable({
                 <span className="font-medium">{describe(entry)}</span>
                 {outcome(entry)}
               </div>
-              <span className="text-sm text-muted-foreground break-all">
-                {actorLabel(entry.actor)} · {relative(entry.createdAt, renderedAt)} ({formatDateTime(entry.createdAt)})
+              <span className="flex flex-col text-sm text-muted-foreground">
+                <span className="break-all">{actorLabel(entry.actor)}</span>
+                <span>
+                  {relative(entry.createdAt, renderedAt)} · <time dateTime={entry.createdAt}>{formatDateTime(entry.createdAt)}</time>
+                </span>
               </span>
               <span className="text-sm">{resource(entry)}</span>
               <details>

@@ -50,7 +50,7 @@ export default async function AuditPage({
         description="Writes, sign-ins, sign-outs and access denials in this organization, newest first. Reads of personal data are not recorded."
       />
       <nav aria-label="Period" className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
           {AUDIT_PERIODS.map((days) => (
             <Button
               key={days}
