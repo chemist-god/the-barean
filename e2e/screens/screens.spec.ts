@@ -182,7 +182,8 @@ test.describe("shell", () => {
       if (SHOT_WIDTHS.has(w)) await shoot(page, testInfo, "shell-mobile-nav");
       await sheet.getByRole("link", { name: "Memberships" }).click();
       await expect(sheet).toBeHidden();
-      await h1("Memberships")(page);
+      // Client navigation; a cold dev server can take a while to render the target.
+      await expect(page.getByRole("heading", { level: 1, name: "Memberships" })).toBeVisible({ timeout: 60_000 });
     } else {
       const collapse = page.getByRole("button", { name: "Collapse sections" });
       await collapse.click();
