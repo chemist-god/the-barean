@@ -1,5 +1,3 @@
-import { cookies } from "next/headers";
-
 import { pageTenant } from "@/components/shells/tenant-gate";
 import { TenantShell } from "@/components/shells/tenant-shell";
 import { shellContext } from "@/server/shell-context";
@@ -21,10 +19,5 @@ export default async function WorkspaceLayout({
     return <div className="flex min-h-dvh flex-col bg-background">{result.gate}</div>;
   }
   const { caller, orgSlug } = result.tenant;
-  const sidebarState = (await cookies()).get("sidebar_state")?.value;
-  return (
-    <TenantShell context={shellContext(caller, orgSlug)} defaultOpen={sidebarState !== "false"}>
-      {children}
-    </TenantShell>
-  );
+  return <TenantShell context={shellContext(caller, orgSlug)}>{children}</TenantShell>;
 }
