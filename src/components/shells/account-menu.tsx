@@ -16,15 +16,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import { cn } from "@/lib/utils";
+
 import type { ShellContext } from "./shell-types";
 
-export function AccountMenu({ context }: { context: ShellContext }) {
+export function AccountMenu({ context, className }: { context: ShellContext; className?: string }) {
   const initial = context.email.slice(0, 1).toUpperCase() || "?";
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full">
-          <Avatar className="size-8" aria-hidden>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn(
+            "size-11 rounded-full text-[var(--glass-foreground)] hover:bg-[var(--glass-hover)] hover:text-[var(--glass-foreground)] lg:size-8",
+            className,
+          )}
+        >
+          <Avatar className="size-7" aria-hidden>
             <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
               {initial}
             </AvatarFallback>
