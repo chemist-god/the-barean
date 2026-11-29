@@ -26,6 +26,8 @@ describe("contentSecurityPolicy", () => {
   it("allows eval only in development", () => {
     expect(contentSecurityPolicy("n", true)).toContain("'unsafe-eval'");
     expect(contentSecurityPolicy("n", true)).not.toContain("upgrade-insecure-requests");
+    expect(contentSecurityPolicy("n", true)).toContain("connect-src 'self'");
+    expect(contentSecurityPolicy("n", true)).not.toContain("localhost:8400");
   });
 });
 
