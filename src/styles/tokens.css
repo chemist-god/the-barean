@@ -161,3 +161,74 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Floating navigation only. These do not replace brand, canvas, or card tokens.
+ * Navy frost stays readable on the golden photograph in both themes.
+ */
+:root {
+  --glass-background: rgba(10, 17, 24, 0.78);
+  --glass-background-strong: rgba(10, 17, 24, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-hover: rgba(255, 255, 255, 0.12);
+  --glass-selected: rgba(255, 255, 255, 0.16);
+  --glass-selected-border: rgba(255, 255, 255, 0.24);
+  --glass-foreground: rgba(255, 255, 255, 0.96);
+  --glass-muted: rgba(255, 255, 255, 0.78);
+  --glass-blur: 24px;
+  --glass-saturation: 125%;
+  --glass-fallback: #0a1118;
+}
+
+.dark {
+  --glass-background: rgba(10, 17, 24, 0.62);
+  --glass-background-strong: rgba(10, 17, 24, 0.84);
+}
+
+.glass-nav,
+.glass-nav-strong {
+  color: var(--glass-foreground);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+.glass-nav {
+  background-color: var(--glass-background);
+}
+
+.glass-nav-strong {
+  background-color: var(--glass-background-strong);
+}
+
+.mobile-nav-panel {
+  background-color: var(--glass-fallback) !important;
+}
+
+.hero-fade {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--background) 4%, transparent) 42%,
+    color-mix(in srgb, var(--background) 18%, transparent) 64%,
+    color-mix(in srgb, var(--background) 58%, transparent) 84%,
+    var(--background) 100%
+  );
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-nav,
+  .glass-nav-strong {
+    background-color: var(--glass-fallback);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-nav,
+  .glass-nav-strong {
+    background-color: var(--glass-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
