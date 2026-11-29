@@ -17,6 +17,10 @@ import { Spinner } from "@/components/ui/spinner";
 
 import { signIn, type SignInState } from "../actions";
 
+/** Soft fill only. The shared input keeps its border for the rest of the app. */
+const fieldSurface =
+  "border-0 bg-white/85 shadow-none ring-0 outline-none focus-visible:border-0 focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:outline-none! dark:bg-white/10";
+
 export function SignInForm({ slug, returnTo }: { slug: string; returnTo: string | null }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {
     error: null,
@@ -42,6 +46,7 @@ export function SignInForm({ slug, returnTo }: { slug: string; returnTo: string 
             maxLength={320}
             defaultValue={state.email}
             aria-invalid={invalid || undefined}
+            className={fieldSurface}
           />
         </Field>
         <PasswordField invalid={invalid} />
@@ -60,7 +65,9 @@ function PasswordField({ invalid }: { invalid: boolean }) {
   return (
     <Field data-invalid={invalid || undefined}>
       <FieldLabel htmlFor="password">Password</FieldLabel>
-      <InputGroup className="h-10">
+      <InputGroup
+        className={`${fieldSurface} h-10 overflow-hidden has-[[data-slot=input-group-control]:focus-visible]:border-0 has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25`}
+      >
         <InputGroupInput
           id="password"
           name="password"
@@ -69,10 +76,12 @@ function PasswordField({ invalid }: { invalid: boolean }) {
           required
           maxLength={1024}
           aria-invalid={invalid || undefined}
+          className="rounded-none border-0 focus-visible:ring-0 focus-visible:outline-none!"
         />
-        <InputGroupAddon align="inline-end">
+        <InputGroupAddon align="inline-end" className="h-10 py-0">
           <InputGroupButton
             size="icon-sm"
+            className="rounded-full border-0 focus-visible:ring-0 focus-visible:outline-none!"
             aria-label={visible ? "Hide password" : "Show password"}
             aria-pressed={visible}
             onClick={() => setVisible((current) => !current)}
