@@ -1,25 +1,26 @@
 "use client";
 
 import { TenantQueryProvider } from "@/components/providers/query-provider";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 
-import { AppSidebar } from "./app-sidebar";
+import { FloatingChrome } from "./floating-chrome";
 import type { ShellContext } from "./shell-types";
-import { TopBar } from "./top-bar";
+import { useOrgPath } from "./use-org-path";
 
 /**
- * Organization shell: icon rail + contextual sidebar + top bar. The query
- * client is scoped to this organization and session.
+ * Organization shell. Home is full-bleed under the floating chrome.
+ * Every other screen keeps the canvas clear of the rail and the section capsule.
  */
 export function TenantShell({
   context,
-  defaultOpen,
   children,
 }: {
   context: ShellContext;
-  defaultOpen: boolean;
   children: React.ReactNode;
 }) {
+  const path = useOrgPath(context.orgSlug);
+  const home = path === "" || path === "/";
+
   return (
     <TenantQueryProvider organizationId={context.organizationId} sessionId={context.sessionId}>
       <a
@@ -28,23 +29,21 @@ export function TenantShell({
       >
         Skip to content
       </a>
-      <SidebarProvider
-        defaultOpen={defaultOpen}
-        style={
-          {
-            "--sidebar-width": "19.5rem",
-            "--sidebar-width-icon": "4rem",
-          } as React.CSSProperties
-        }
-      >
-        <AppSidebar context={context} />
-        <SidebarInset className="min-w-0">
-          <TopBar context={context} />
-          <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">
-            {children}
-          </main>
-        </SidebarInset>
-      </SidebarProvider>
+      <div className="relative min-h-dvh bg-background">
+        <FloatingChrome context={context} />
+        <main
+          id="main"
+          tabIndex={-1}
+          className={cn(
+            "min-w-0 outline-none",
+            home
+              ? ""
+              : "px-4 pt-[calc(4.75rem+env(safe-area-inset-top,0px))] pb-8 lg:px-0 lg:pt-[4.5rem] lg:pr-6 lg:pb-10 lg:pl-[84px]",
+          )}
+        >
+          {children}
+        </main>
+      </div>
     </TenantQueryProvider>
   );
 }
