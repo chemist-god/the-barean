@@ -21,6 +21,7 @@ export function StateBlock({
   tone = "neutral",
   className,
   role,
+  titleAs = "p",
 }: {
   icon: LucideIcon;
   title: string;
@@ -29,6 +30,7 @@ export function StateBlock({
   tone?: "neutral" | "warning" | "destructive";
   className?: string;
   role?: "status" | "alert";
+  titleAs?: "p" | "h2";
 }) {
   return (
     <div
@@ -49,7 +51,11 @@ export function StateBlock({
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="flex max-w-md flex-col gap-1">
-        <p className="font-heading text-base font-semibold text-foreground">{title}</p>
+        {titleAs === "h2" ? (
+          <h2 className="font-heading text-base font-semibold text-foreground">{title}</h2>
+        ) : (
+          <p className="font-heading text-base font-semibold text-foreground">{title}</p>
+        )}
         {children ? <div className="text-sm text-muted-foreground">{children}</div> : null}
       </div>
       {action ? <div className="mt-1 flex flex-wrap justify-center gap-2">{action}</div> : null}
@@ -63,6 +69,7 @@ export function EmptyState(props: {
   action?: React.ReactNode;
   icon?: LucideIcon;
   className?: string;
+  titleAs?: "p" | "h2";
 }) {
   return <StateBlock icon={props.icon ?? SearchXIcon} role="status" {...props} />;
 }
