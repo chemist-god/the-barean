@@ -27,7 +27,6 @@ import { PanelLeftIcon } from "lucide-react"
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const SIDEBAR_WIDTH = "16rem"
-const SIDEBAR_WIDTH_MOBILE = "20rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
@@ -186,10 +185,13 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          className="h-dvh max-h-dvh w-[min(88vw,340px)] max-w-[min(88vw,340px)] bg-sidebar p-0 text-sidebar-foreground duration-200 ease-out data-[side=left]:w-[min(88vw,340px)] data-[side=left]:sm:max-w-[min(88vw,340px)] [&>button]:hidden"
           style={
             {
-              "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+              width: "min(88vw, 340px)",
+              maxWidth: "min(88vw, 340px)",
+              height: "100dvh",
+              maxHeight: "100dvh",
             } as React.CSSProperties
           }
           side={side}
