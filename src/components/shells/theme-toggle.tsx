@@ -33,9 +33,12 @@ function apply(preference: ThemePreference) {
 export function ThemeToggle({
   className,
   variant = "ghost",
+  labelled = false,
 }: {
   className?: string;
   variant?: "ghost" | "outline";
+  /** Full-width row for the mobile drawer. The header control stays icon-only. */
+  labelled?: boolean;
 }) {
   const [preference, setPreference] = useState<ThemePreference>("system");
 
@@ -56,9 +59,14 @@ export function ThemeToggle({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={variant} size="icon-sm" className={cn("rounded-full", className)}>
-          <Icon aria-hidden />
-          <span className="sr-only">Color mode: {preference}</span>
+        <Button
+          variant={variant}
+          size={labelled ? "default" : "icon-sm"}
+          className={cn(labelled ? "h-11 w-full justify-start gap-2.5 px-2.5" : "size-9 rounded-lg", className)}
+          aria-label={`Color mode: ${preference}`}
+        >
+          <Icon className="size-[18px]" aria-hidden />
+          {labelled ? <span aria-hidden>Color mode</span> : null}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
