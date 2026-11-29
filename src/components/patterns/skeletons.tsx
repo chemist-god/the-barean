@@ -10,11 +10,14 @@ export function PageSkeleton({ variant = "list" }: { variant?: "list" | "home" |
         Loading…
       </span>
       {variant === "home" ? (
-        <div>
-          <Skeleton className="h-44 w-full rounded-xl" />
-          <div className="-mt-14 grid grid-cols-1 gap-4 px-3 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
-              <Skeleton key={index} className="h-36 rounded-xl border-4 border-background" />
+              <Skeleton key={index} className="h-28 rounded-xl" />
             ))}
           </div>
         </div>
