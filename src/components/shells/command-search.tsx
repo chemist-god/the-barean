@@ -2,7 +2,7 @@
 
 import { SearchIcon, UserIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +15,6 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
 import { usePeopleSearch } from "@/features/people/use-people-search";
 import { flatItems } from "@/lib/nav-model";
@@ -24,13 +23,57 @@ import { normalizeSearch } from "@/lib/tenant-key";
 import { NAV_ICONS } from "./nav-icons";
 import type { ShellContext } from "./shell-types";
 
+function useShortcutModifier(): string {
+  return useSyncExternalStore(
+    () => () => {},
+    () => (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? "⌘" : "Ctrl"),
+    () => "Ctrl",
+  );
+}
+
 /**
  * ⌘K / Ctrl+K: jump to a screen, or find a person by name when the caller
  * holds person.read organization-wide. Results come from the API through
  * the BFF; nothing is cached outside this session's query client.
  */
+type ShortcutBinding = {
+  toggle: () => void;
+  element: () => HTMLElement | null;
+};
+
+const shortcutBindings = new Set<ShortcutBinding>();
+let shortcutListening = false;
+
+function onShortcutKey(event: KeyboardEvent) {
+  if (event.key.toLowerCase() !== "k" || (!event.metaKey && !event.ctrlKey)) return;
+  const visible = [...shortcutBindings].find((binding) => {
+    const element = binding.element();
+    return !!element && element.getClientRects().length > 0;
+  });
+  const target = visible ?? [...shortcutBindings][0];
+  if (!target) return;
+  event.preventDefault();
+  target.toggle();
+}
+
+function bindShortcut(binding: ShortcutBinding) {
+  shortcutBindings.add(binding);
+  if (!shortcutListening) {
+    window.addEventListener("keydown", onShortcutKey);
+    shortcutListening = true;
+  }
+  return () => {
+    shortcutBindings.delete(binding);
+    if (shortcutBindings.size === 0 && shortcutListening) {
+      window.removeEventListener("keydown", onShortcutKey);
+      shortcutListening = false;
+    }
+  };
+}
+
 export function CommandSearch({ context }: { context: ShellContext }) {
   const router = useRouter();
+  const modifier = useShortcutModifier();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const people = usePeopleSearch(context, input, open && context.canSearchPeople);
@@ -40,6 +83,7 @@ export function CommandSearch({ context }: { context: ShellContext }) {
   // Where focus goes back to on close. Radix only restores focus to a
   // DialogTrigger; this palette also opens from the keyboard shortcut.
   const returnFocus = useRef<HTMLElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const show = () => {
     const active = document.activeElement;
@@ -52,22 +96,20 @@ export function CommandSearch({ context }: { context: ShellContext }) {
     setInput("");
   };
 
-  // Latest handlers for the window shortcut listener, which is bound once.
+  // One listener for every mounted trigger. Only the visible trigger toggles.
   const latest = useRef({ open, show, hide });
   useEffect(() => {
     latest.current = { open, show, hide };
   });
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
+    return bindShortcut({
+      toggle: () => {
         const { open: isOpen, show: doShow, hide: doHide } = latest.current;
         if (isOpen) doHide();
         else doShow();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+      },
+      element: () => buttonRef.current,
+    });
   }, []);
 
   const go = (href: string) => {
@@ -77,22 +119,21 @@ export function CommandSearch({ context }: { context: ShellContext }) {
     router.push(href);
   };
 
+  const label = context.canSearchPeople ? "Search people and pages" : "Go to a page";
+
   return (
     <>
       <Button
-        variant="outline"
+        ref={buttonRef}
+        variant="ghost"
         onClick={show}
-        className="h-10 w-full max-w-md justify-start gap-2 bg-card px-3 font-normal text-muted-foreground"
+        aria-label={label}
+        className="size-11 rounded-full text-[var(--glass-foreground)] hover:bg-[var(--glass-hover)] hover:text-[var(--glass-foreground)] lg:size-8"
       >
-        <SearchIcon aria-hidden />
-        <span className="truncate sm:hidden">{context.canSearchPeople ? "Search…" : "Go to…"}</span>
-        <span className="hidden truncate sm:inline">
-          {context.canSearchPeople ? "Search people and pages…" : "Go to…"}
+        <SearchIcon className="size-[18px]" aria-hidden />
+        <span className="sr-only">
+          {modifier} K
         </span>
-        <KbdGroup aria-hidden className="ml-auto hidden sm:inline-flex">
-          <Kbd>Ctrl</Kbd>
-          <Kbd>K</Kbd>
-        </KbdGroup>
       </Button>
       <CommandDialog
         open={open}
