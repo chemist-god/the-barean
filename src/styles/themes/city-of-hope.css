@@ -41,39 +41,52 @@
   --sidebar-ring: #206e8c;
 }
 
+/*
+ * Dark operational surfaces. Text and the cyan accent meet WCAG AA on these
+ * backgrounds. The selected rail fill stays a deep accent-tinted surface;
+ * --rail-active is the distinguishable indicator (3:1 against the rail),
+ * not a solid bright tile.
+ */
 [data-tenant="city-of-hope"].dark {
-  --background: #101b26;
-  --foreground: #f1f5f9;
-  --card: #192a37;
-  --card-foreground: #f1f5f9;
-  --popover: #192a37;
-  --popover-foreground: #f1f5f9;
-  --primary: #7abcd6;
-  --primary-foreground: #101b26;
-  --primary-hover: #a2d5e7;
-  --secondary: #263b49;
-  --secondary-foreground: #f1f5f9;
-  --muted: #263b49;
-  --muted-foreground: #c4d4de;
-  --accent: #294958;
-  --accent-foreground: #e4edf1;
-  --border: #354b59;
-  --input: #91a9b8;
-  --ring: #7abcd6;
-  --brand-canvas: #263b49;
-  --brand-highlight: #f2b05e;
-  --brand-scrim: #0b141d;
-  --brand-on-scrim: #ffffff;
-  --rail: #0b141d;
-  --rail-foreground: #bcd3dd;
-  --rail-active: #7abcd6;
-  --rail-active-foreground: #101b26;
-  --sidebar: #192a37;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #7abcd6;
-  --sidebar-primary-foreground: #101b26;
-  --sidebar-accent: #294958;
-  --sidebar-accent-foreground: #e4edf1;
-  --sidebar-border: #354b59;
-  --sidebar-ring: #7abcd6;
+  --background: #0d151d;
+  --foreground: #f0f5f8;
+  --card: #15232e;
+  --card-foreground: #f0f5f8;
+  --popover: #1b2c39;
+  --popover-foreground: #f0f5f8;
+  --primary: #79bdd5;
+  --primary-foreground: #0a1118;
+  --primary-hover: #93d0e6;
+  --secondary: #1b2c39;
+  --secondary-foreground: #f0f5f8;
+  --muted: #1b2c39;
+  --muted-foreground: #8fa5b4;
+  --accent: #203440;
+  --accent-foreground: #f0f5f8;
+  --border: #283b48;
+  --input: #6a8494;
+  --ring: #79bdd5;
+  --brand-canvas: #15232e;
+  --brand-highlight: #eab464;
+  --brand-scrim: #0a1118;
+  --brand-on-scrim: #f0f5f8;
+  --rail: #0a1118;
+  --rail-foreground: #b1c1cc;
+  --rail-active: #79bdd5;
+  --rail-active-foreground: #0a1118;
+  --sidebar: #111d27;
+  --sidebar-foreground: #f0f5f8;
+  --sidebar-primary: #79bdd5;
+  --sidebar-primary-foreground: #0a1118;
+  --sidebar-accent: #203e4b;
+  --sidebar-accent-foreground: #f0f5f8;
+  --sidebar-border: #283b48;
+  --sidebar-ring: #79bdd5;
+  --success: #4cc99a;
+  --success-surface: #0e2a1c;
+  --warning: #eab464;
+  --warning-surface: #2a1e0c;
+  --destructive: #f08080;
+  --destructive-solid-foreground: #0a1118;
+  --destructive-surface: #2a1214;
 }
