@@ -1,7 +1,8 @@
-import { ArrowRightIcon, HourglassIcon, LockIcon, type LucideIcon } from "lucide-react";
+import { ChevronRightIcon, HourglassIcon, LockIcon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 import { formatCount } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export type SummaryValue =
   | { state: "value"; value: number; context: string }
@@ -10,37 +11,50 @@ export type SummaryValue =
   | { state: "unavailable" };
 
 /**
- * Label / value / context / action (DS-005). Unavailable data says so;
- * it never shows a zero it does not know.
+ * Solid metric card. The footer action is the only control, so the card
+ * never nests a link inside a link. Unknown figures are not shown as zero.
  */
 export function SummaryCard({
   label,
   icon: Icon,
   summary,
   href,
-  linkLabel,
+  action,
+  signal = false,
+  className,
 }: {
   label: string;
   icon: LucideIcon;
   summary: SummaryValue;
   href?: string;
-  linkLabel?: string;
+  action?: string;
+  /** Amber treatment when the figure is actionable work, never for a normal zero. */
+  signal?: boolean;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-subtle sm:min-h-36 sm:p-5">
-      <div className="flex items-center gap-2.5">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-          <Icon className="size-4.5" aria-hidden />
-        </span>
-        <h2 className="text-sm font-medium text-muted-foreground">{label}</h2>
+    <div
+      className={cn(
+        "flex h-full min-h-[7.25rem] min-w-0 flex-col rounded-[14px] border bg-card p-3.5 text-left lg:min-h-[154px] lg:p-4",
+        signal && summary.state === "value" && "border-warning/50",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-[13px] leading-5 font-medium text-muted-foreground">{label}</h2>
+        <Icon className={cn("size-4 shrink-0", signal ? "text-warning" : "text-muted-foreground")} aria-hidden />
       </div>
       {summary.state === "value" ? (
-        <div className="flex flex-col gap-0.5">
-          <p className="font-heading text-3xl font-semibold tabular-nums">{formatCount(summary.value)}</p>
-          <p className="text-xs text-muted-foreground">{summary.context}</p>
+        <div className="mt-3 flex flex-col gap-1">
+          <p className="font-heading text-[1.75rem] leading-none font-semibold tabular-nums lg:text-[2rem]">
+            {formatCount(summary.value)}
+          </p>
+          {summary.context ? (
+            <p className="text-xs leading-4 text-muted-foreground lg:text-[13px] lg:leading-5">{summary.context}</p>
+          ) : null}
         </div>
       ) : (
-        <div className="flex items-start gap-2 text-sm text-muted-foreground">
+        <div className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
           {summary.state === "forbidden" ? (
             <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           ) : (
@@ -48,7 +62,7 @@ export function SummaryCard({
           )}
           <p>
             <span className="font-medium text-foreground">Not available</span>
-            <span className="block text-xs">
+            <span className="block text-xs leading-4">
               {summary.state === "forbidden"
                 ? "Your access does not include this."
                 : summary.state === "pending"
@@ -58,14 +72,19 @@ export function SummaryCard({
           </p>
         </div>
       )}
-      {href && linkLabel ? (
-        <Link
-          href={href}
-          className="mt-auto inline-flex w-fit items-center gap-1 rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {linkLabel}
-          <ArrowRightIcon className="size-3.5" aria-hidden />
-        </Link>
+      {href && action ? (
+        <div className="mt-auto border-t pt-2.5">
+          <Link
+            href={href}
+            className={cn(
+              "inline-flex items-center gap-1 text-[13px] font-medium",
+              signal ? "text-warning" : "text-primary",
+            )}
+          >
+            {action}
+            <ChevronRightIcon className="size-3.5" aria-hidden />
+          </Link>
+        </div>
       ) : null}
     </div>
   );
