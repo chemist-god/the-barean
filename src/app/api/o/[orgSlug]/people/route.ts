@@ -25,7 +25,8 @@ export async function GET(
   const cursor = request.nextUrl.searchParams.get("cursor") ?? undefined;
   if (cursor && cursor.length > 1000) return json({ kind: "invalid" }, 400);
   const limitParam = Number(request.nextUrl.searchParams.get("limit") ?? "8");
-  const limit = Number.isInteger(limitParam) ? Math.min(Math.max(limitParam, 1), 25) : 8;
+  // The people API accepts 1–100. Callers that omit limit keep the small search page.
+  const limit = Number.isInteger(limitParam) ? Math.min(Math.max(limitParam, 1), 100) : 8;
 
   const result = await apiRequest(peopleListPath({ search, cursor, limit }), {
     schema: peoplePageSchema,
