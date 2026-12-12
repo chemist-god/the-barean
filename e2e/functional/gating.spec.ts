@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { ORG, type AccountKey } from "../support/env";
 import { expect, test } from "../support/fixtures";
 
-const OPERATIONS_ALL = ["Home", "People", "Memberships", "Units"];
+const OPERATIONS_ALL = ["Overview", "People", "Memberships", "Units"];
 const ADMIN_ALL = ["Overview", "Access & invitations", "Roles", "Audit log"];
 const ORG_WIDE = ["people", "memberships", "units", "admin", "admin/access", "admin/roles", "admin/audit"];
 
@@ -15,11 +15,11 @@ async function sidebarItems(page: Page) {
 
 async function railItems(page: Page) {
   const rail = page.getByRole("navigation", { name: "Workspaces" });
-  await expect(rail.getByRole("link").nth(1)).toBeAttached();
-  const names = await rail
-    .getByRole("link")
-    .evaluateAll((links) => links.map((link) => link.textContent?.trim() ?? ""));
-  return names.filter((name) => !name.endsWith(" home"));
+  await expect(rail.getByRole("link", { name: "Home" })).toBeAttached();
+  const names = await rail.locator("a, button").evaluateAll((elements) =>
+    elements.map((element) => (element.getAttribute("aria-label") || element.textContent || "").replace(/\s+/g, " ").trim()),
+  );
+  return names.filter((name) => name === "Home" || name === "Operations" || name === "Administration");
 }
 
 async function expectForbidden(page: Page, path: string) {
@@ -38,22 +38,22 @@ type Expectation = {
 };
 
 const EXPECTED: Record<Exclude<AccountKey, "admin2">, Expectation> = {
-  admin: { rail: ["Operations", "Administration"], operations: OPERATIONS_ALL, admin: ADMIN_ALL, forbidden: [] },
+  admin: { rail: ["Home", "Operations", "Administration"], operations: OPERATIONS_ALL, admin: ADMIN_ALL, forbidden: [] },
   membership: {
-    rail: ["Operations"],
-    operations: ["Home", "People", "Memberships"],
+    rail: ["Home", "Operations"],
+    operations: ["Overview", "People", "Memberships"],
     admin: null,
     forbidden: ["units", "admin/access", "admin/audit"],
   },
   clerk: {
-    rail: ["Operations"],
-    operations: ["Home", "People"],
+    rail: ["Home", "Operations"],
+    operations: ["Overview", "People"],
     admin: null,
     forbidden: ["memberships", "units", "admin/audit"],
   },
-  auditor: { rail: ["Operations", "Administration"], operations: OPERATIONS_ALL, admin: ADMIN_ALL, forbidden: [] },
-  coordinator: { rail: ["Operations"], operations: ["Home"], admin: null, forbidden: ORG_WIDE },
-  nogrants: { rail: ["Operations"], operations: ["Home"], admin: null, forbidden: ORG_WIDE },
+  auditor: { rail: ["Home", "Operations", "Administration"], operations: OPERATIONS_ALL, admin: ADMIN_ALL, forbidden: [] },
+  coordinator: { rail: ["Home", "Operations"], operations: ["Overview"], admin: null, forbidden: ORG_WIDE },
+  nogrants: { rail: ["Home", "Operations"], operations: ["Overview"], admin: null, forbidden: ORG_WIDE },
 };
 
 for (const [account, expected] of Object.entries(EXPECTED) as [Exclude<AccountKey, "admin2">, Expectation][]) {
@@ -83,7 +83,7 @@ test.describe("gating: nogrants home", () => {
   test("home shows the empty state and no figures", async ({ page }) => {
     await page.goto(`/o/${ORG}`);
     await expect(page.getByText("Your account has no workspace access yet.")).toBeVisible();
-    await expect(page.getByText("You don't hold any responsibilities yet")).toBeVisible();
+    await expect(page.getByText("No responsibilities assigned yet.")).toBeVisible();
     await expect(page.getByText("People recorded")).toHaveCount(0);
   });
 
