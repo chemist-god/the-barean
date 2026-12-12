@@ -1,37 +1,50 @@
-import {
-  ArrowRightIcon,
-  BriefcaseIcon,
-  IdCardIcon,
-  KeyRoundIcon,
-  NetworkIcon,
-  UsersIcon,
-} from "lucide-react";
+import { IdCardIcon, KeyRoundIcon, NetworkIcon, UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 
-import { Badge } from "@/components/reui/badge";
-import { PageBody } from "@/components/patterns/page-body";
-import { Section } from "@/components/patterns/page-header";
-import { EmptyState } from "@/components/patterns/states";
-import { NAV_ICONS } from "@/components/shells/nav-icons";
+import { brandForSlug, type BrandImage } from "@/config/tenants";
 import { pageTenant } from "@/components/shells/tenant-gate";
-import { brandForSlug, fallbackBrand } from "@/config/tenants";
 import { organizationSummary } from "@/features/dashboard/api";
-import type { OrganizationSummary } from "@/features/dashboard/schemas";
-import { HomeHero } from "@/features/dashboard/components/home-hero";
+import { QuickLinksPanel, ResponsibilitiesPanel } from "@/features/dashboard/components/home-sections";
+import { RegistrationNotice } from "@/features/dashboard/components/registration-notice";
 import { SummaryCard, type SummaryValue } from "@/features/dashboard/components/summary-card";
+import type { OrganizationSummary } from "@/features/dashboard/schemas";
 import { formatCount } from "@/lib/format";
-import { flatItems, navigationFor } from "@/lib/nav-model";
+import { navigationFor } from "@/lib/nav-model";
 import { can } from "@/server/shell-context";
 
 export const metadata: Metadata = { title: "Home" };
+
+function phrase(count: number, singular: string, plural: string): string {
+  return `${formatCount(count)} ${count === 1 ? singular : plural}`;
+}
+
+function OrganizationHero({ hero }: { hero: BrandImage | null }) {
+  return (
+    <div className="relative h-[230px] w-full min-[360px]:h-[250px] sm:h-[280px] md:h-[320px] lg:h-[376px]">
+      {hero ? (
+        <Image
+          src={hero.src}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[center_70%]"
+        />
+      ) : (
+        <div className="absolute inset-0 bg-brand-canvas" aria-hidden />
+      )}
+      <div className="hero-fade pointer-events-none absolute inset-0" aria-hidden />
+    </div>
+  );
+}
 
 export default async function HomePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const result = await pageTenant(params);
   if (!result.ok) return result.gate;
   const { caller, orgSlug } = result.tenant;
   const base = `/o/${orgSlug}`;
-  const brand = brandForSlug(orgSlug) ?? fallbackBrand(caller.organization.name);
+  const hero = brandForSlug(orgSlug)?.hero ?? null;
 
   // One summary call; a null section is hidden from this caller (never 0).
   // 403 means no figure is visible at all: the cards are left out.
@@ -45,123 +58,105 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
     return section === null ? { state: "forbidden" } : toValue(section);
   };
   const showCards = summary.ok || summary.kind !== "forbidden";
-
-  const shortcuts = flatItems(navigationFor(caller.grants)).filter((item) => item.path !== "");
-  const showUnitLinks = can(caller, "unit.read");
+  const memberships = summary.ok ? summary.data.memberships : null;
+  const pendingSummary = figure((data) => data.memberships, (membership) => ({
+    state: "value",
+    value: membership.pending,
+    context:
+      membership.pending === 0
+        ? "No registrations waiting"
+        : membership.pending === 1
+          ? "1 registration to review"
+          : "Registrations to review",
+  }));
+  const canReview = can(caller, "membership.read");
+  const pendingCount =
+    pendingSummary.state === "value" && pendingSummary.value > 0 && canReview ? pendingSummary.value : null;
+  const addPerson =
+    can(caller, "person.create") && can(caller, "person.read") ? `${base}/people/new` : undefined;
 
   return (
-    <PageBody>
-      <div>
-        <HomeHero brand={brand} organizationName={caller.organization.name} email={caller.email} />
-        {showCards ? (
-          <div className="relative -mt-14 grid grid-cols-1 gap-4 px-3 sm:grid-cols-2 sm:px-5 xl:grid-cols-4">
-            <SummaryCard
-              label="People"
-              icon={UsersIcon}
-              summary={figure((d) => d.people, (p) => ({ state: "value", value: p.total, context: "People recorded" }))}
-              href={can(caller, "person.read") ? `${base}/people` : undefined}
-              linkLabel="Open people"
+    <div className="relative">
+      <OrganizationHero hero={hero} />
+      <div className="relative z-10 -mt-9 px-4 pb-8 sm:-mt-10 lg:-mt-16 lg:pr-6 lg:pb-10 lg:pl-[84px]">
+        <div className="mx-auto flex w-full min-w-0 max-w-[1520px] flex-col gap-5 lg:gap-6">
+          {showCards ? (
+            <div className="@container min-w-0">
+              <ul className="grid grid-cols-2 gap-3 @max-[17rem]:grid-cols-1 lg:grid-cols-4 lg:gap-6">
+                <li className="min-w-0">
+                  <SummaryCard
+                    label="People"
+                    icon={UsersIcon}
+                    summary={figure((data) => data.people, (people) => ({
+                      state: "value",
+                      value: people.total,
+                      context: memberships ? phrase(memberships.active, "active member", "active members") : "",
+                    }))}
+                    href={can(caller, "person.read") ? `${base}/people` : undefined}
+                    action="View people"
+                  />
+                </li>
+                <li className="min-w-0">
+                  <SummaryCard
+                    label="Pending approvals"
+                    icon={IdCardIcon}
+                    summary={pendingSummary}
+                    href={canReview ? `${base}/memberships` : undefined}
+                    action="Review registrations"
+                    signal={pendingSummary.state === "value" && pendingSummary.value > 0}
+                  />
+                </li>
+                <li className="min-w-0">
+                  <SummaryCard
+                    label="Active units"
+                    icon={NetworkIcon}
+                    summary={figure((data) => data.units, (units) => ({
+                      state: "value",
+                      value: units.active,
+                      context:
+                        units.archived === 0 ? "None archived" : phrase(units.archived, "archived", "archived"),
+                    }))}
+                    href={can(caller, "unit.read") ? `${base}/units` : undefined}
+                    action="View units"
+                  />
+                </li>
+                <li className="min-w-0">
+                  <SummaryCard
+                    label="Active accounts"
+                    icon={KeyRoundIcon}
+                    summary={figure((data) => data.access, (access) => ({
+                      state: "value",
+                      value: access.active,
+                      context:
+                        access.invited === 0
+                          ? "No invitations pending"
+                          : phrase(access.invited, "invitation pending", "invitations pending"),
+                    }))}
+                    href={can(caller, "access.read") ? `${base}/admin/access` : undefined}
+                    action="Manage access"
+                  />
+                </li>
+              </ul>
+            </div>
+          ) : null}
+
+          {pendingCount !== null ? <RegistrationNotice count={pendingCount} href={`${base}/memberships`} /> : null}
+
+          <h1 className="text-base leading-6 font-semibold tracking-tight">{caller.organization.name}</h1>
+
+          <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-6">
+            <QuickLinksPanel
+              workspaces={navigationFor(caller.grants)}
+              base={base}
+              addPersonHref={addPerson}
             />
-            <SummaryCard
-              label="Registrations awaiting approval"
-              icon={IdCardIcon}
-              summary={figure((d) => d.memberships, (m) => ({
-                state: "value",
-                value: m.pending,
-                context: `${formatCount(m.active)} active members`,
-              }))}
-              href={can(caller, "membership.read") ? `${base}/memberships` : undefined}
-              linkLabel="Review registrations"
-            />
-            <SummaryCard
-              label="Units"
-              icon={NetworkIcon}
-              summary={figure((d) => d.units, (u) => ({
-                state: "value",
-                value: u.active,
-                context: `Active units · ${formatCount(u.archived)} archived`,
-              }))}
-              href={showUnitLinks ? `${base}/units` : undefined}
-              linkLabel="Open units"
-            />
-            <SummaryCard
-              label="Accounts"
-              icon={KeyRoundIcon}
-              summary={figure((d) => d.access, (a) => ({
-                state: "value",
-                value: a.active,
-                context: `Active · ${formatCount(a.invited)} invited`,
-              }))}
-              href={can(caller, "access.read") ? `${base}/admin/access` : undefined}
-              linkLabel="Open access"
+            <ResponsibilitiesPanel
+              assignments={caller.assignments}
+              unitHref={(unitId) => (can(caller, "unit.read") ? `${base}/units/${unitId}` : null)}
             />
           </div>
-        ) : (
-          <div className="h-4" aria-hidden />
-        )}
+        </div>
       </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Section title="My responsibilities" description="Positions and functions you hold.">
-          {caller.assignments.length === 0 ? (
-            <EmptyState icon={BriefcaseIcon} title="You don't hold any responsibilities yet">
-              When an administrator assigns you a position or function in a unit, it appears here.
-            </EmptyState>
-          ) : (
-            <ul className="flex flex-col divide-y">
-              {caller.assignments.map((assignment) => (
-                <li key={assignment.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{assignment.title}</p>
-                    <p className="truncate text-sm text-muted-foreground">{assignment.unitName}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Badge variant="primary-light">
-                      {assignment.kind === "POSITION" ? "Position" : "Function"}
-                    </Badge>
-                    {showUnitLinks ? (
-                      <Link
-                        href={`${base}/units/${assignment.unitId}`}
-                        className="rounded-md p-1 text-primary hover:bg-accent"
-                      >
-                        <ArrowRightIcon className="size-4" aria-hidden />
-                        <span className="sr-only">Open {assignment.unitName}</span>
-                      </Link>
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
-
-        <Section title="Workspaces">
-          {shortcuts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Your account has no workspace access yet. Ask an administrator if you need it.
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-1">
-              {shortcuts.map((item) => {
-                const Icon = NAV_ICONS[item.icon];
-                return (
-                  <li key={item.key}>
-                    <Link
-                      href={`${base}${item.path}`}
-                      className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm hover:bg-accent"
-                    >
-                      <Icon className="size-4 text-primary" aria-hidden />
-                      <span className="flex-1">{item.label}</span>
-                      {item.pending ? <Badge variant="outline" size="sm">Soon</Badge> : null}
-                      <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-hidden />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Section>
-      </div>
-    </PageBody>
+    </div>
   );
 }
