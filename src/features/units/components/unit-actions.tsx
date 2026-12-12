@@ -8,6 +8,12 @@ import { FormError } from "@/components/patterns/form-error";
 import { newIdempotencyKey, useActionHandler } from "@/components/patterns/use-server-action";
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -51,47 +57,73 @@ export function UnitActions({
 }) {
   const handle = useActionHandler();
   const archiveKey = useRef(newIdempotencyKey());
-  if (unit.archived) return null;
+  const [dialog, setDialog] = useState<null | "create" | "rename" | "move" | "archive">(null);
+  const openDialog = (next: NonNullable<typeof dialog>) => {
+    setTimeout(() => setDialog(next), 0);
+  };
+  const closeDialog = (open: boolean) => {
+    if (!open) setDialog(null);
+  };
+  if (unit.archived || (!canCreate && !canUpdate && !canArchive)) return null;
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {canCreate ? (
-        <UnitFormDialog
-          orgSlug={orgSlug}
-          mode={{ kind: "create", parent: { id: unit.id, name: unit.name } }}
-          trigger={
-            <Button variant="outline" size="sm">
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="icon-sm" className="size-8" aria-label={`Actions for ${unit.name}`}>
+            <MoreHorizontalIcon aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-44">
+          {canCreate ? (
+            <DropdownMenuItem className="min-h-9" onSelect={() => openDialog("create")}>
               <PlusIcon aria-hidden /> Add sub-unit
-            </Button>
-          }
-        />
-      ) : null}
-      {canUpdate ? (
+            </DropdownMenuItem>
+          ) : null}
+          {canUpdate ? (
+            <DropdownMenuItem className="min-h-9" onSelect={() => openDialog("rename")}>
+              <PencilIcon aria-hidden /> Rename
+            </DropdownMenuItem>
+          ) : null}
+          {canUpdate && moveTargets ? (
+            <DropdownMenuItem className="min-h-9" onSelect={() => openDialog("move")}>
+              <FolderInputIcon aria-hidden /> Move
+            </DropdownMenuItem>
+          ) : null}
+          {canArchive ? (
+            <DropdownMenuItem variant="destructive" className="min-h-9" onSelect={() => openDialog("archive")}>
+              <ArchiveIcon aria-hidden /> Archive
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {dialog === "create" ? (
         <UnitFormDialog
           orgSlug={orgSlug}
-          mode={{ kind: "edit", unitId: unit.id, name: unit.name, classification: unit.classification }}
-          trigger={
-            <Button variant="outline" size="sm">
-              <PencilIcon aria-hidden /> Rename
-            </Button>
-          }
+          open
+          onOpenChange={closeDialog}
+          mode={{ kind: "create", parent: { id: unit.id, name: unit.name } }}
         />
       ) : null}
-      {canUpdate && moveTargets ? (
-        <MoveDialog orgSlug={orgSlug} unit={unit} targets={moveTargets} />
+      {dialog === "rename" ? (
+        <UnitFormDialog
+          orgSlug={orgSlug}
+          open
+          onOpenChange={closeDialog}
+          mode={{ kind: "edit", unitId: unit.id, name: unit.name, classification: unit.classification }}
+        />
       ) : null}
-      {canArchive ? (
+      {dialog === "move" && moveTargets ? (
+        <MoveDialog orgSlug={orgSlug} unit={unit} targets={moveTargets} open onOpenChange={closeDialog} />
+      ) : null}
+      {dialog === "archive" ? (
         <ConfirmDialog
-          trigger={
-            <Button variant="destructive-outline" size="sm">
-              <ArchiveIcon aria-hidden /> Archive
-            </Button>
-          }
+          open
+          onOpenChange={closeDialog}
           title={`Archive ${unit.name}?`}
           description={
             <p>
-              The unit is kept for history but can no longer take participants, positions or
-              assignments.
+              The unit is kept for history but can no longer take participants, positions or assignments.
             </p>
           }
           consequences="Archiving is refused while the unit has active sub-units or open participations."
@@ -102,12 +134,7 @@ export function UnitActions({
           }
         />
       ) : null}
-      {!canCreate && !canUpdate && !canArchive ? (
-        <span className="sr-only">
-          <MoreHorizontalIcon aria-hidden /> No unit actions available
-        </span>
-      ) : null}
-    </div>
+    </>
   );
 }
 
@@ -115,12 +142,21 @@ function MoveDialog({
   orgSlug,
   unit,
   targets,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   orgSlug: string;
   unit: { id: string; name: string; parentId: string | null };
   targets: MoveTarget[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const [value, setValue] = useState(unit.parentId ?? TOP);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
@@ -130,11 +166,13 @@ function MoveDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <FolderInputIcon aria-hidden /> Move
-        </Button>
-      </DialogTrigger>
+      {controlledOpen === undefined ? (
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm">
+            <FolderInputIcon aria-hidden /> Move
+          </Button>
+        </DialogTrigger>
+      ) : null}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Move {unit.name}</DialogTitle>
