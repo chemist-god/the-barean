@@ -1,6 +1,5 @@
-import { ArchiveIcon, NetworkIcon, PlusIcon } from "lucide-react";
+import { NetworkIcon, PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { ApiFailureState } from "@/components/patterns/api-failure";
 import { PageBody } from "@/components/patterns/page-body";
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { unitTree } from "@/features/units/api";
 import { UnitFormDialog } from "@/features/units/components/unit-form-dialog";
 import { UnitTree } from "@/features/units/components/unit-tree";
+import { UnitsOptionsMenu } from "@/features/units/components/units-options-menu";
 import { can } from "@/server/shell-context";
 
 export const metadata: Metadata = { title: "Units" };
@@ -29,42 +29,43 @@ export default async function UnitsPage({
   const tree = await unitTree(showArchived);
   const canCreate = can(caller, "unit.create");
   const base = `/o/${orgSlug}/units`;
+  const createUnit = canCreate ? (
+    <UnitFormDialog
+      orgSlug={orgSlug}
+      mode={{ kind: "create", parent: null }}
+      trigger={
+        <Button size="sm" className="h-8 px-2.5">
+          <PlusIcon aria-hidden /> Create unit
+        </Button>
+      }
+    />
+  ) : null;
 
   return (
     <PageBody>
       <PageHeader
         title="Units"
         description="Departments, groups and other parts of your organization, as a tree."
+        inlineActions
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link href={showArchived ? base : `${base}?archived=1`}>
-                <ArchiveIcon aria-hidden />
-                {showArchived ? "Hide archived" : "Show archived"}
-              </Link>
-            </Button>
-            {canCreate ? (
-              <UnitFormDialog
-                orgSlug={orgSlug}
-                mode={{ kind: "create", parent: null }}
-                trigger={
-                  <Button>
-                    <PlusIcon aria-hidden /> Create unit
-                  </Button>
-                }
-              />
-            ) : null}
+            {createUnit}
+            <UnitsOptionsMenu showArchived={showArchived} href={showArchived ? base : `${base}?archived=1`} />
           </>
         }
       />
       {!tree.ok ? (
         <ApiFailureState failure={tree} />
       ) : tree.data.items.length === 0 ? (
-        <EmptyState icon={NetworkIcon} title="No units yet">
-          {canCreate ? "Create the first unit, such as a department." : "Units will appear here once created."}
+        <EmptyState icon={NetworkIcon} title={showArchived ? "No units yet" : "No active units"}>
+          {showArchived
+            ? canCreate
+              ? "Create the first unit, such as a department."
+              : "Units will appear here once created."
+            : "Nothing active is in the tree. Create a unit, or open the menu to include archived ones."}
         </EmptyState>
       ) : (
-        <UnitTree orgSlug={orgSlug} nodes={tree.data.items} canCreate={canCreate} />
+        <UnitTree orgSlug={orgSlug} nodes={tree.data.items} canCreate={canCreate} showArchived={showArchived} />
       )}
     </PageBody>
   );
