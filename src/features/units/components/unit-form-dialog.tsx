@@ -29,14 +29,23 @@ export function UnitFormDialog({
   orgSlug,
   trigger,
   mode,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   orgSlug: string;
-  trigger: React.ReactNode;
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   mode:
     | { kind: "create"; parent: { id: string; name: string } | null }
     | { kind: "edit"; unitId: string; name: string; classification: string };
 }) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const [failure, setFailure] = useState<ActionFailure | null>(null);
   const [key, setKey] = useState(newIdempotencyKey);
   const handle = useActionHandler();
@@ -88,7 +97,7 @@ export function UnitFormDialog({
         if (!next) setFailure(null);
       }}
     >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent>
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <DialogHeader>
