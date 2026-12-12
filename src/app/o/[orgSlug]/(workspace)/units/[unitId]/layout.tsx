@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/patterns/status-badge";
 import { pageTenant } from "@/components/shells/tenant-gate";
 import { getUnit, unitTree } from "@/features/units/api";
 import { UnitActions } from "@/features/units/components/unit-actions";
-import { findUnit, flattenTree, subtreeIds } from "@/features/units/view-models";
+import { displayClassification, findUnit, flattenTree, subtreeIds } from "@/features/units/view-models";
 import { holdsForUnit } from "@/lib/nav-model";
 import { can } from "@/server/shell-context";
 
@@ -52,7 +52,8 @@ export default async function UnitLayout({
             <StatusBadge kind="unit" status={unit.data.status} />
           </span>
         }
-        description={unit.data.classification}
+        description={displayClassification(unit.data.classification)}
+        inlineActions
         actions={
           <UnitActions
             orgSlug={orgSlug}
