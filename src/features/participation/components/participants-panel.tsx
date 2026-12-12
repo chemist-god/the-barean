@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheckIcon, CircleSlashIcon, UserPlusIcon } from "lucide-react";
+import { BadgeCheckIcon, CircleSlashIcon, MoreHorizontalIcon, UserPlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -9,6 +9,12 @@ import { FormError } from "@/components/patterns/form-error";
 import { StatusBadge } from "@/components/patterns/status-badge";
 import { newIdempotencyKey, useActionHandler } from "@/components/patterns/use-server-action";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +27,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { PersonPicker } from "@/features/people/components/person-picker";
 import type { PersonHit } from "@/features/people/use-people-search";
-import type { ActionFailure } from "@/lib/action-result";
+import type { ActionFailure, ActionResult } from "@/lib/action-result";
 
 import {
   approveParticipationAction,
@@ -67,76 +73,67 @@ export function ParticipantsPanel({
   const open = rows.filter((row) => row.status !== "INACTIVE");
   const ended = rows.filter((row) => row.status === "INACTIVE");
 
-  const renderRow = (row: ParticipantRow) => (
-    <li key={row.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        {row.personName ? (
-          can.readPeople ? (
-            <Link href={`/o/${scope.orgSlug}/people/${row.personId}`} className="font-medium hover:text-primary hover:underline">
-              {row.personName}
-            </Link>
+  const renderRow = (row: ParticipantRow) => {
+    const canApprove = !archived && row.status === "PENDING" && can.approve;
+    const canEnd = row.status !== "INACTIVE" && can.end;
+    return (
+      <li key={row.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+        <div className="min-w-0">
+          {row.personName ? (
+            can.readPeople ? (
+              <Link href={`/o/${scope.orgSlug}/people/${row.personId}`} className="font-medium hover:text-primary hover:underline">
+                {row.personName}
+              </Link>
+            ) : (
+              <span className="font-medium">{row.personName}</span>
+            )
           ) : (
-            <span className="font-medium">{row.personName}</span>
-          )
-        ) : (
-          <span className="font-medium text-muted-foreground">Person not visible to you</span>
-        )}
-        <p className="text-sm text-muted-foreground">{row.since}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge kind="participation" status={row.status} />
-        {!archived && row.status === "PENDING" && can.approve ? (
-          <ConfirmDialog
-            trigger={
-              <Button size="sm">
-                <BadgeCheckIcon aria-hidden /> Approve
-              </Button>
-            }
-            title="Approve this participant?"
-            description={<p>{row.personName ?? "This person"} becomes an active participant of {unitName}.</p>}
-            confirmLabel="Approve"
-            onConfirm={() =>
-              handle(() => approveParticipationAction(scope.orgSlug, row.id, keyFor(`approve:${row.id}`)), "Participation approved.")
-            }
-          />
-        ) : null}
-        {row.status !== "INACTIVE" && can.end ? (
-          <ConfirmDialog
-            trigger={
-              <Button size="sm" variant="destructive-outline">
-                <CircleSlashIcon aria-hidden /> End
-              </Button>
-            }
-            title="End this participation?"
-            description={<p>{row.personName ?? "This person"} will no longer participate in {unitName}.</p>}
-            consequences={
-              row.activeAssignments === null
-                ? "Any positions or functions this person holds in this unit end too (V04-ADR-013)."
-                : row.activeAssignments > 0
-                  ? `This also ends ${row.activeAssignments} active ${row.activeAssignments === 1 ? "assignment" : "assignments"} in this unit, and the access they gave (V04-ADR-013).`
-                  : "They hold no active positions or functions here."
-            }
-            confirmLabel="End participation"
-            destructive
-            onConfirm={() =>
-              handle(
-                () => endParticipationAction(scope.orgSlug, row.id, keyFor(`end:${row.id}`)),
-                (data) =>
-                  data.endedAssignmentIds.length > 0
-                    ? `Participation ended, with ${data.endedAssignmentIds.length} assignment(s).`
-                    : "Participation ended.",
-              )
-            }
-          />
-        ) : null}
-      </div>
-    </li>
-  );
+            <span className="font-medium text-muted-foreground">Person not visible to you</span>
+          )}
+          <p className="text-xs text-pretty text-muted-foreground sm:text-sm">{row.since}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <StatusBadge kind="participation" status={row.status} />
+          {canApprove || canEnd ? (
+            <ParticipantMenu
+              name={row.personName}
+              canApprove={canApprove}
+              canEnd={canEnd}
+              onApprove={() =>
+                handle(
+                  () => approveParticipationAction(scope.orgSlug, row.id, keyFor(`approve:${row.id}`)),
+                  "Participation approved.",
+                )
+              }
+              onEnd={() =>
+                handle(
+                  () => endParticipationAction(scope.orgSlug, row.id, keyFor(`end:${row.id}`)),
+                  (data) =>
+                    data.endedAssignmentIds.length > 0
+                      ? `Participation ended, with ${data.endedAssignmentIds.length} assignment(s).`
+                      : "Participation ended.",
+                )
+              }
+              approveDescription={<p>{row.personName ?? "This person"} becomes an active participant of {unitName}.</p>}
+              endDescription={<p>{row.personName ?? "This person"} will no longer participate in {unitName}.</p>}
+              endConsequences={
+                row.activeAssignments === null
+                  ? "Any positions or functions this person holds in this unit end too (V04-ADR-013)."
+                  : row.activeAssignments > 0
+                    ? `This also ends ${row.activeAssignments} active ${row.activeAssignments === 1 ? "assignment" : "assignments"} in this unit, and the access they gave (V04-ADR-013).`
+                    : "They hold no active positions or functions here."
+              }
+            />
+          ) : null}
+        </div>
+      </li>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-5">
       {!archived && can.request ? (
-        <div>
+        <div className="flex justify-end">
           <AddParticipantDialog
             scope={scope}
             unitId={unitId}
@@ -158,6 +155,87 @@ export function ParticipantsPanel({
         </details>
       ) : null}
     </div>
+  );
+}
+
+function ParticipantMenu({
+  name,
+  canApprove,
+  canEnd,
+  onApprove,
+  onEnd,
+  approveDescription,
+  endDescription,
+  endConsequences,
+}: {
+  name: string | null;
+  canApprove: boolean;
+  canEnd: boolean;
+  onApprove: () => Promise<ActionResult<unknown>>;
+  onEnd: () => Promise<ActionResult<unknown>>;
+  approveDescription: React.ReactNode;
+  endDescription: React.ReactNode;
+  endConsequences: React.ReactNode;
+}) {
+  const [action, setAction] = useState<null | "approve" | "end">(null);
+  const openAction = (next: NonNullable<typeof action>) => {
+    setTimeout(() => setAction(next), 0);
+  };
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="size-8"
+            aria-label={`Actions for ${name ?? "this participant"}`}
+          >
+            <MoreHorizontalIcon aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-40">
+          {canApprove ? (
+            <DropdownMenuItem className="min-h-9" onSelect={() => openAction("approve")}>
+              <BadgeCheckIcon aria-hidden /> Approve
+            </DropdownMenuItem>
+          ) : null}
+          {canEnd ? (
+            <DropdownMenuItem variant="destructive" className="min-h-9" onSelect={() => openAction("end")}>
+              <CircleSlashIcon aria-hidden /> End
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {action === "approve" ? (
+        <ConfirmDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setAction(null);
+          }}
+          title="Approve this participant?"
+          description={approveDescription}
+          confirmLabel="Approve"
+          onConfirm={onApprove}
+        />
+      ) : null}
+      {action === "end" ? (
+        <ConfirmDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setAction(null);
+          }}
+          title="End this participation?"
+          description={endDescription}
+          consequences={endConsequences}
+          confirmLabel="End participation"
+          destructive
+          onConfirm={onEnd}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -184,7 +262,7 @@ function AddParticipantDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
       <DialogTrigger asChild>
-        <Button>
+        <Button size="sm" className="h-8 px-2.5">
           <UserPlusIcon aria-hidden /> Add participant
         </Button>
       </DialogTrigger>
