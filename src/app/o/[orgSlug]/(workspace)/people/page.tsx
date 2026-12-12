@@ -7,6 +7,7 @@ import { PageBody } from "@/components/patterns/page-body";
 import { PageHeader } from "@/components/patterns/page-header";
 import { pageTenant } from "@/components/shells/tenant-gate";
 import { Button } from "@/components/ui/button";
+import { organizationSummary } from "@/features/dashboard/api";
 import { listPeople } from "@/features/people/api";
 import { PeopleDirectory } from "@/features/people/components/people-directory";
 import { can } from "@/server/shell-context";
@@ -19,29 +20,43 @@ export default async function PeoplePage({ params }: { params: Promise<{ orgSlug
   const { caller, orgSlug } = result.tenant;
   // First page server-rendered; search and further pages go through the BFF.
   const page = await listPeople({});
+  const summary = page.ok ? await organizationSummary() : null;
+  const total = summary?.ok ? (summary.data.people?.total ?? null) : null;
+  const addPersonHref = can(caller, "person.create") ? `/o/${orgSlug}/people/new` : undefined;
 
   return (
     <PageBody>
-      <PageHeader
-        title="People"
-        description="Everyone recorded in your organization. Search by name."
-        actions={
-          can(caller, "person.create") ? (
-            <Button asChild>
-              <Link href={`/o/${orgSlug}/people/new`}>
-                <PlusIcon aria-hidden /> Add person
-              </Link>
-            </Button>
-          ) : null
-        }
-      />
       {!page.ok ? (
-        <ApiFailureState failure={page} />
+        <>
+          <PageHeader
+            title="People"
+            description="Manage everyone recorded in your organization."
+            inlineActions
+            actions={
+              addPersonHref ? (
+                <Button asChild className="h-11 lg:h-9">
+                  <Link href={addPersonHref}>
+                    <PlusIcon aria-hidden /> Add person
+                  </Link>
+                </Button>
+              ) : null
+            }
+          />
+          <ApiFailureState failure={page} />
+        </>
       ) : (
         <PeopleDirectory
           scope={{ orgSlug, organizationId: caller.organization.id, sessionId: caller.sessionId }}
+          total={total}
+          addPersonHref={addPersonHref}
+          canOpenMembership={can(caller, "membership.read")}
           initial={{
-            items: page.data.items.map((p) => ({ id: p.id, fullName: p.fullName, phone: p.phone, createdAt: p.createdAt })),
+            items: page.data.items.map((person) => ({
+              id: person.id,
+              fullName: person.fullName,
+              phone: person.phone,
+              createdAt: person.createdAt,
+            })),
             nextCursor: page.data.nextCursor,
           }}
         />
