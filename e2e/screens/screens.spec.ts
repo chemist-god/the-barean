@@ -185,16 +185,12 @@ test.describe("shell", () => {
       // Client navigation; a cold dev server can take a while to render the target.
       await expect(page.getByRole("heading", { level: 1, name: "Memberships" })).toBeVisible({ timeout: 60_000 });
     } else {
-      const collapse = page.getByRole("button", { name: "Collapse sections" });
-      await collapse.click();
-      await expect(page.getByRole("button", { name: "Expand sections" })).toBeVisible();
-      await expect(page.locator('[data-slot="sidebar"] [data-sidebar="menu"]').first()).toBeHidden();
+      await expect(page.getByRole("navigation", { name: "Workspaces" })).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "People" })).toBeVisible();
       const overflow = await horizontalOverflow(page);
       expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
       await page.evaluate(() => window.scrollTo(0, 0));
-      if (SHOT_WIDTHS.has(w)) await shoot(page, testInfo, "shell-collapsed");
-      await page.getByRole("button", { name: "Expand sections" }).click();
-      await expect(page.getByRole("button", { name: "Collapse sections" })).toBeVisible();
+      if (SHOT_WIDTHS.has(w)) await shoot(page, testInfo, "shell-floating");
     }
   });
 
