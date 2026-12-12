@@ -1,6 +1,6 @@
 "use client";
 
-import { ArchiveIcon, KeyRoundIcon, PencilIcon, PlusIcon } from "lucide-react";
+import { ArchiveIcon, KeyRoundIcon, MoreHorizontalIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/patterns/confirm-dialog";
@@ -9,6 +9,12 @@ import { StatusBadge } from "@/components/patterns/status-badge";
 import { newIdempotencyKey, useActionHandler } from "@/components/patterns/use-server-action";
 import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -23,7 +29,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
-import type { ActionFailure } from "@/lib/action-result";
+import type { ActionFailure, ActionResult } from "@/lib/action-result";
 import { actionLabel, DERIVABLE_ACTIONS } from "@/lib/format";
 
 import {
@@ -62,7 +68,7 @@ export function DefinitionsPanel({
   return (
     <div className="flex flex-col gap-5">
       {!archived && can.define ? (
-        <div>
+        <div className="flex justify-end">
           <DefinitionDialog orgSlug={orgSlug} unitId={unitId} mode={{ kind: "create" }} />
         </div>
       ) : null}
@@ -72,44 +78,33 @@ export function DefinitionsPanel({
         <ul className="flex flex-col divide-y">
           {definitions.map((definition) => (
             <li key={definition.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-medium">
                     {definition.title}
-                    <Badge variant="primary-light">{definition.kind === "POSITION" ? "Position" : "Function"}</Badge>
+                    <Badge variant="primary-light" size="sm">
+                      {definition.kind === "POSITION" ? "Position" : "Function"}
+                    </Badge>
                     {definition.status === "ARCHIVED" ? <StatusBadge kind="definition" status="ARCHIVED" /> : null}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Eligibility: {ELIGIBILITY_LABEL[definition.eligibility]}
                   </p>
                 </div>
-                {definition.status === "ACTIVE" && !archived ? (
-                  <div className="flex flex-wrap gap-2">
-                    {can.define ? (
-                      <DefinitionDialog orgSlug={orgSlug} unitId={unitId} mode={{ kind: "edit", definition }} />
-                    ) : null}
-                    {can.editTemplate ? <TemplateDialog orgSlug={orgSlug} definition={definition} /> : null}
-                    {can.define ? (
-                      <ConfirmDialog
-                        trigger={
-                          <Button size="sm" variant="destructive-outline">
-                            <ArchiveIcon aria-hidden /> Archive
-                          </Button>
-                        }
-                        title={`Archive ${definition.title}?`}
-                        description={<p>No one can be newly assigned to it. History is kept.</p>}
-                        consequences="Archiving is refused while it has active assignments. Revoke them first."
-                        confirmLabel="Archive"
-                        destructive
-                        onConfirm={() =>
-                          handle(
-                            () => archiveDefinitionAction(orgSlug, definition.id, keyFor(definition.id)),
-                            `${definition.title} archived.`,
-                          )
-                        }
-                      />
-                    ) : null}
-                  </div>
+                {definition.status === "ACTIVE" && !archived && (can.define || can.editTemplate) ? (
+                  <DefinitionMenu
+                    orgSlug={orgSlug}
+                    unitId={unitId}
+                    definition={definition}
+                    canDefine={can.define}
+                    canEditTemplate={can.editTemplate}
+                    onArchive={() =>
+                      handle(
+                        () => archiveDefinitionAction(orgSlug, definition.id, keyFor(definition.id)),
+                        `${definition.title} archived.`,
+                      )
+                    }
+                  />
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -132,17 +127,95 @@ export function DefinitionsPanel({
   );
 }
 
+function DefinitionMenu({
+  orgSlug,
+  unitId,
+  definition,
+  canDefine,
+  canEditTemplate,
+  onArchive,
+}: {
+  orgSlug: string;
+  unitId: string;
+  definition: Definition;
+  canDefine: boolean;
+  canEditTemplate: boolean;
+  onArchive: () => Promise<ActionResult<unknown>>;
+}) {
+  const [action, setAction] = useState<null | "edit" | "permissions" | "archive">(null);
+  const openAction = (next: NonNullable<typeof action>) => {
+    setTimeout(() => setAction(next), 0);
+  };
+  const close = (open: boolean) => {
+    if (!open) setAction(null);
+  };
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="icon-sm" className="size-8" aria-label={`Actions for ${definition.title}`}>
+            <MoreHorizontalIcon aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-44">
+          {canDefine ? (
+            <DropdownMenuItem className="min-h-9" onSelect={() => openAction("edit")}>
+              <PencilIcon aria-hidden /> Edit
+            </DropdownMenuItem>
+          ) : null}
+          {canEditTemplate ? (
+            <DropdownMenuItem className="min-h-9" onSelect={() => openAction("permissions")}>
+              <KeyRoundIcon aria-hidden /> Permissions
+            </DropdownMenuItem>
+          ) : null}
+          {canDefine ? (
+            <DropdownMenuItem variant="destructive" className="min-h-9" onSelect={() => openAction("archive")}>
+              <ArchiveIcon aria-hidden /> Archive
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {action === "edit" ? (
+        <DefinitionDialog orgSlug={orgSlug} unitId={unitId} mode={{ kind: "edit", definition }} open onOpenChange={close} />
+      ) : null}
+      {action === "permissions" ? <TemplateDialog orgSlug={orgSlug} definition={definition} open onOpenChange={close} /> : null}
+      {action === "archive" ? (
+        <ConfirmDialog
+          open
+          onOpenChange={close}
+          title={`Archive ${definition.title}?`}
+          description={<p>No one can be newly assigned to it. History is kept.</p>}
+          consequences="Archiving is refused while it has active assignments. Revoke them first."
+          confirmLabel="Archive"
+          destructive
+          onConfirm={onArchive}
+        />
+      ) : null}
+    </>
+  );
+}
+
 function DefinitionDialog({
   orgSlug,
   unitId,
   mode,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   orgSlug: string;
   unitId: string;
   mode: { kind: "create" } | { kind: "edit"; definition: Definition };
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const editing = mode.kind === "edit" ? mode.definition : null;
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const [kind, setKind] = useState<"POSITION" | "FUNCTION">(editing?.kind ?? "POSITION");
   const [title, setTitle] = useState(editing?.title ?? "");
   const [eligibility, setEligibility] = useState<"NONE" | "ACTIVE_MEMBERSHIP">(editing?.eligibility ?? "NONE");
@@ -153,17 +226,19 @@ function DefinitionDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
+      {controlledOpen === undefined ? (
       <DialogTrigger asChild>
         {editing ? (
-          <Button size="sm" variant="outline">
+          <Button size="sm" variant="outline" className="h-8">
             <PencilIcon aria-hidden /> Edit
           </Button>
         ) : (
-          <Button>
-            <PlusIcon aria-hidden /> Define position or function
+          <Button size="sm" className="h-8 px-2.5" aria-label="Define a position or function">
+            <PlusIcon aria-hidden /> Define
           </Button>
         )}
       </DialogTrigger>
+      ) : null}
       <DialogContent>
         <form
           className="flex flex-col gap-4"
@@ -257,8 +332,23 @@ function DefinitionDialog({
 }
 
 /** Unit-level actions only (backend derivablePermissions). Needs access.grant. */
-function TemplateDialog({ orgSlug, definition }: { orgSlug: string; definition: Definition }) {
-  const [open, setOpen] = useState(false);
+function TemplateDialog({
+  orgSlug,
+  definition,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  orgSlug: string;
+  definition: Definition;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const [selected, setSelected] = useState<Set<string>>(new Set(definition.permissions));
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
@@ -274,11 +364,13 @@ function TemplateDialog({ orgSlug, definition }: { orgSlug: string; definition: 
         if (next) setSelected(new Set(definition.permissions));
       }}
     >
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
-          <KeyRoundIcon aria-hidden /> Permissions
-        </Button>
-      </DialogTrigger>
+      {controlledOpen === undefined ? (
+        <DialogTrigger asChild>
+          <Button size="sm" variant="outline">
+            <KeyRoundIcon aria-hidden /> Permissions
+          </Button>
+        </DialogTrigger>
+      ) : null}
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>What holders of {definition.title} can do</DialogTitle>
