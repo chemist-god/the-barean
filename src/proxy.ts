@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { showsMap } from "@/lib/map-tiles";
 import { safeReturnPath } from "@/lib/return-to";
 import {
   baselineSecurityHeaders,
@@ -33,7 +34,7 @@ export function proxy(request: NextRequest) {
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = contentSecurityPolicy(nonce, dev);
+  const csp = contentSecurityPolicy(nonce, dev, showsMap(pathname));
 
   const forwarded = new Headers(request.headers);
   forwarded.set("x-nonce", nonce);
