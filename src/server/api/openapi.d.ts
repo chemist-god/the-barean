@@ -4,6 +4,66 @@
  */
 
 export interface paths {
+    "/api/v1/absences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * People who have stopped coming
+         * @description Requires `follow_up.read`. Worked out now from finished unit registers and the church’s own settings; nothing about absence is stored. Empty while noticing is off.
+         */
+        get: operations["AbsencesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/absences/dismissals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set an absence aside
+         * @description Requires `follow_up.assign`. The count starts again from today; the person returns to the list if they keep missing meetings.
+         */
+        post: operations["AbsencesController_dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/absences/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a follow-up for people who stopped coming
+         * @description Requires `follow_up.assign`. Skips anyone who has come back or already has an open follow-up.
+         */
+        post: operations["AbsencesController_followUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/access": {
         parameters: {
             query?: never;
@@ -198,6 +258,90 @@ export interface paths {
         get: operations["AccessController_presets"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/achievement-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The organization’s kinds of achievement
+         * @description Requires any of `achievement.read`, `achievement.award` or `achievement_type.define`.
+         */
+        get: operations["AchievementsController_listTypes"];
+        put?: never;
+        /**
+         * Define a kind of achievement
+         * @description Requires `achievement_type.define`. 409 `ACHIEVEMENT_TYPE_NAME_TAKEN`; 422 `ACHIEVEMENT_TYPE_INVALID`.
+         */
+        post: operations["AchievementsController_defineType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/achievement-types/{achievementTypeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a kind of achievement
+         * @description Requires `achievement_type.define`. 409 `ACHIEVEMENT_TYPE_ARCHIVED`.
+         */
+        patch: operations["AchievementsController_changeType"];
+        trace?: never;
+    };
+    "/api/v1/achievement-types/{achievementTypeId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a kind of achievement
+         * @description Requires `achievement_type.define`. Recorded achievements stay.
+         */
+        post: operations["AchievementsController_archiveType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/achievements/{achievementId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke a recorded achievement
+         * @description Requires `achievement.award`. Kept as history. 409 `ACHIEVEMENT_ALREADY_REVOKED`.
+         */
+        post: operations["AchievementsController_revoke"];
         delete?: never;
         options?: never;
         head?: never;
@@ -404,6 +548,718 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Everyone on record, with membership, units, roles and age group
+         * @description Requires `person.read`. Optional columns follow their own permission and are null without it: membership (`membership.read`), units (`participation.read`), roles (`responsibility.read`), age group (`person_detail.read`; never the date). Filtering or sorting by a column you may not see is 403. `total` is on the first page only.
+         */
+        get: operations["DirectoryController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/directory/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export the directory as CSV
+         * @description Requires `person.export` and what the directory requires for the filters used. Columns follow the same permissions. At most 10,000 rows; `X-Row-Count` gives the number written. Audited as `person.export` with the row count.
+         */
+        post: operations["DirectoryController_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/directory/export/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export the directory for a printable document
+         * @description Requires what the CSV export requires. The columns that fit a page, as JSON for the web app to lay out as a PDF. More than 2,000 people is 422 `EXPORT_DOCUMENT_TOO_LONG`. Audited as `person.export` with format `pdf`. Send no Idempotency-Key: a stored response would keep the personal data.
+         */
+        post: operations["DirectoryController_exportDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/directory/role-titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Responsibility titles, for the role filter
+         * @description Requires `responsibility.read`. Distinct titles of active definitions.
+         */
+        get: operations["DirectoryController_roleTitles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/directory/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My saved directory views
+         * @description Requires `person.read`. Only the caller’s own views.
+         */
+        get: operations["DirectoryController_listViews"];
+        put?: never;
+        /**
+         * Save a directory view
+         * @description Requires `person.read`. At most 25 per person (409 `SAVED_VIEW_LIMIT`).
+         */
+        post: operations["DirectoryController_createView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/directory/views/{viewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Rename or re-filter a saved view
+         * @description Requires `person.read`; only your own views (404 otherwise).
+         */
+        patch: operations["DirectoryController_updateView"];
+        trace?: never;
+    };
+    "/api/v1/directory/views/{viewId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a saved view
+         * @description Requires `person.read`; only your own views (404 otherwise).
+         */
+        post: operations["DirectoryController_archiveView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/event-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Event types, attendance types, headcount groups and visitor care
+         * @description Requires `event.read`, organization-wide or for a unit. `version` is 0 while the suggested settings apply.
+         */
+        get: operations["EventSettingsController_get"];
+        /**
+         * Change headcount groups, visitor form choices and visitor care
+         * @description Requires `event_setting.update`. Send the `version` you read; 409 `SETTINGS_CHANGED` when someone else saved first. Events already counted keep their own groups.
+         */
+        put: operations["EventSettingsController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/event-settings/attendance-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a way of taking attendance
+         * @description Requires `event_setting.update`. Any mix of a headcount, names and first-time visitors. 409 `NAME_TAKEN`.
+         */
+        post: operations["EventSettingsController_addAttendanceType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/event-settings/attendance-types/{typeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change or archive a way of taking attendance
+         * @description Requires `event_setting.update`. 409 `ATTENDANCE_TYPE_IN_USE` when archiving one an event type uses.
+         */
+        put: operations["EventSettingsController_changeAttendanceType"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/event-settings/event-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a kind of event
+         * @description Requires `event_setting.update`. 409 `NAME_TAKEN`.
+         */
+        post: operations["EventSettingsController_addEventType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/event-settings/event-types/{typeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change or archive a kind of event
+         * @description Requires `event_setting.update`. Events already planned keep an archived type.
+         */
+        put: operations["EventSettingsController_changeEventType"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/event-settings/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start with the suggested event and attendance types
+         * @description Requires `event_setting.update`. 409 `TYPES_EXIST` once the church has any type of its own.
+         */
+        post: operations["EventSettingsController_addSuggestions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The calendar between two dates
+         * @description Requires `event.read`. A holder for one unit sees church-wide events and that unit’s. At most 400 days. `numbers` is null without `attendance.read` for the event.
+         */
+        get: operations["EventsController_list"];
+        put?: never;
+        /**
+         * Plan an event, once or repeating
+         * @description Requires `event.manage`, organization-wide for a church-wide event or for its unit. A repeating event is planned for at most two years.
+         */
+        post: operations["EventsController_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One event
+         * @description Requires `event.read`. An event of a unit the caller has no part in is 404.
+         */
+        get: operations["EventsController_get"];
+        /**
+         * Change an event, or it and the later ones of its series
+         * @description Requires `event.manage`. Later ones keep their dates. 409 `EVENT_HAS_ATTENDANCE` when moving a date that already has attendance.
+         */
+        put: operations["EventsController_change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many came
+         * @description Requires `attendance.read`. Numbers only. A holder for one unit sees that unit’s share and nulls for the rest.
+         */
+        get: operations["EventsController_numbers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/attendance/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Record a headcount by group
+         * @description Requires `attendance.count`. Only the groups given change. A null count means not counted.
+         */
+        patch: operations["EventsController_count"];
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/attendance/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish attendance, so it can no longer change
+         * @description Requires `attendance.record` (or `attendance.count` where only numbers are taken) for the unit’s share, or organization-wide for the event’s own.
+         */
+        post: operations["EventsController_finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/attendance/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * People to mark present
+         * @description Requires `attendance.record` for the unit, or organization-wide without one. With a unit: its active people. Without: those marked, or up to 30 found by `search`.
+         */
+        get: operations["EventsController_people"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Mark people present, or take a mark back
+         * @description Requires `attendance.record` for the unit, or organization-wide without one. 404 `PERSON_NOT_FOUND` for anyone outside the unit. 409 `REGISTER_FINISHED`.
+         */
+        patch: operations["EventsController_mark"];
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/attendance/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen finished attendance to correct it
+         * @description Requires `attendance.correct`. 409 `REGISTER_OPEN`.
+         */
+        post: operations["EventsController_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an event, bring it back, or say it did not meet
+         * @description Requires `event.manage`. Never removes an event; 409 `EVENT_HAS_ATTENDANCE` once attendance is recorded.
+         */
+        post: operations["EventsController_setStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Follow-up work, the most urgent first
+         * @description Requires `follow_up.read`. Open work by due date; closed work newest first. `mine` is work assigned to the caller.
+         */
+        get: operations["FollowUpsController_list"];
+        put?: never;
+        /**
+         * Open follow-up work for a person
+         * @description Requires `follow_up.assign`. 422 `ASSIGNEE_INVALID` when the assignee cannot sign in here.
+         */
+        post: operations["FollowUpsController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/follow-ups/{followUpId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One follow-up with its notes
+         * @description Requires `follow_up.read`. A sensitive note’s text is null unless the caller wrote it or holds `follow_up.view_sensitive`.
+         */
+        get: operations["FollowUpsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Reassign or reschedule follow-up work
+         * @description Requires `follow_up.assign`. 409 `FOLLOW_UP_CLOSED`.
+         */
+        patch: operations["FollowUpsController_change"];
+        trace?: never;
+    };
+    "/api/v1/follow-ups/{followUpId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close follow-up work with its outcome
+         * @description Requires `follow_up.record`. 409 `FOLLOW_UP_CLOSED`.
+         */
+        post: operations["FollowUpsController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/follow-ups/{followUpId}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a call, visit, message or note
+         * @description Requires `follow_up.record`. Notes cannot be changed afterwards.
+         */
+        post: operations["FollowUpsController_addNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/follow-ups/{followUpId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open closed follow-up work again
+         * @description Requires `follow_up.record`. 409 `FOLLOW_UP_OPEN`.
+         */
+        post: operations["FollowUpsController_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/follow-ups/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who follow-up work can be given to
+         * @description Requires `follow_up.assign`. Everyone who can sign in to the organization.
+         */
+        get: operations["FollowUpsController_assignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * People per region and district of residence
+         * @description Requires `membership_insight.read`: counts only. Area counts from 1 to 4 are null (fewer than `minimumCount`). `placement` says how many can be shown exactly, at a locality, only by district, or not at all, and how many asked to stay off the map.
+         */
+        get: operations["MapController_listAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Placed people inside a map view
+         * @description Requires `person_location.read`: organization-wide for everyone, or for a unit to see the people taking part in that unit. The view must be at most 1.5° wide and tall (422 `MAP_AREA_TOO_LARGE`). At most 2000 people (`truncated`). People who asked to stay off the map are never returned. `precision` LOCALITY means the point is the locality centre. Member codes and statuses need `membership.read`; filtering by a column you may not see is 403.
+         */
+        get: operations["MapController_listPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find placed people to fly the map to them
+         * @description Requires `person_location.read`; only people you may see on the map, at most 10. Name contains `q`, or an exact member number with `membership.read`.
+         */
+        get: operations["MapController_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map/unplaced": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * People who need a better location
+         * @description Requires `person_location.read`. People you may see on the map with no exact point and not hidden, those with a listed locality first. `canPlace` is true with `residence.update`.
+         */
+        get: operations["MapController_listUnplaced"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Membership overview: key figures, age groups and distribution
+         * @description Requires `membership_insight.read` organization-wide. Counts only, never names or dates. Filters narrow the people counted: a unit (and its sub-units), a role title, a gender or an age group.
+         */
+        get: operations["MembershipInsightsController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Membership settings: age groups and statistics groupings
+         * @description Requires any of `membership_insight.read`, `membership_setting.update` or `person.read`. Returns the platform defaults with `version: 0` until the organization saves its own.
+         */
+        get: operations["MembershipInsightsController_settings"];
+        /**
+         * Replace the membership settings
+         * @description Requires `membership_setting.update`. Age groups start at 0, follow on without gaps or overlaps and end open; a group may be split into 2-8 sub-groups that cover it. A classification is structure or a group, not both. `version` must be the one read (409 `SETTINGS_VERSION_CONFLICT` otherwise); 422 `AGE_GROUPS_INVALID` or `GROUPINGS_INVALID`.
+         */
+        put: operations["MembershipInsightsController_replaceSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Monthly membership trend
+         * @description Requires `membership_insight.read`. For each of the last `months` months (3-36, default 12): members active at the end of the month, memberships approved and approved memberships ended in it. Unit and role filters select people by where they are now.
+         */
+        get: operations["MembershipInsightsController_trend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/memberships": {
         parameters: {
             query?: never;
@@ -478,6 +1334,682 @@ export interface paths {
          * @description Requires `membership.manage`. Ends a pending or active membership; it stays in the history. 409 if already ended.
          */
         post: operations["MembershipsController_end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/memberships/bulk-approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve many pending memberships
+         * @description Requires `membership.approve`. Up to 100 ids; each is approved in its own transaction with its own member code, so a refused item (not found, not pending) never blocks the others. Results are in the order given.
+         */
+        post: operations["MembershipsController_bulkApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/memberships/bulk-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register memberships for many people
+         * @description Requires `membership.register`. Up to 100 person ids; each gets a PENDING membership in its own transaction. A person with an open membership or not in this organization is reported, not fatal.
+         */
+        post: operations["MembershipsController_bulkRegister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/automations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Automations
+         * @description Requires any of `message.read`, `message.send` or `message_automation.define`.
+         */
+        get: operations["AutomationsController_list"];
+        put?: never;
+        /**
+         * Create an automation, turned off
+         * @description Requires `message_automation.define`, what the Directory requires for the same filters, and permission to read the dates behind the trigger (`birthday.read`, `membership.read` or `achievement.read`). 409 `AUTOMATION_NAME_TAKEN`.
+         */
+        post: operations["AutomationsController_define"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/automations/{automationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change an automation
+         * @description Requires the same as creating it. Messages already prepared keep their text.
+         */
+        patch: operations["AutomationsController_change"];
+        trace?: never;
+    };
+    "/api/v1/messaging/automations/{automationId}/run-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run an automation once, now
+         * @description Requires the same as its preview. Nobody gets the same day’s message twice. 409 `AUDIENCE_CHANGED`, `MONTHLY_LIMIT_REACHED`; 422 `NO_RECIPIENTS`.
+         */
+        post: operations["AutomationsController_runNow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/automations/{automationId}/run-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who would get it if it ran now
+         * @description Requires `message.send`, what the Directory requires for its filters, and permission to read the dates behind its trigger.
+         */
+        get: operations["AutomationsController_previewRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/automations/{automationId}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave one person out of one coming message
+         * @description Requires `message.send` or `message.approve`. 409 `MESSAGE_ALREADY_LEFT`.
+         */
+        post: operations["AutomationsController_skip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/automations/{automationId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn an automation on or off, or archive it
+         * @description Requires `message_automation.define`. Turning it on never messages anyone about the past. 409 `SENDER_ID_NOT_APPROVED`, `SEND_TIME_IN_QUIET_HOURS`, `MESSAGE_TEMPLATE_ARCHIVED`.
+         */
+        post: operations["AutomationsController_setStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/contact-preferences/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record that a group agreed to messages
+         * @description Requires `contact_preference.update` and what the Directory requires for the same filters. Existing preferences, opt-outs included, are never changed.
+         */
+        post: operations["MessagingController_recordConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * SMS providers, their accounts and sender IDs
+         * @description Requires `provider_account.manage`. A key is never returned, only its last four characters.
+         */
+        get: operations["IntegrationsController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/messages/{messageId}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave one person out before it is sent
+         * @description Requires `message.send` or `message.approve`. 409 `MESSAGE_ALREADY_LEFT`.
+         */
+        post: operations["MessagingController_skipMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What is needed to write a message
+         * @description Requires any of `message.read`, `message.send`, `message_automation.define` or `message_template.define`.
+         */
+        get: operations["MessagingController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Who a message would reach, and what it would cost
+         * @description Requires `message.send` and what the Directory requires for the same filters. Sends nothing.
+         */
+        post: operations["MessagingController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/provider-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect an SMS provider account
+         * @description Requires `provider_account.manage`. The key is stored encrypted. 409 `SECRETS_NOT_CONFIGURED`; 422 `API_KEY_REQUIRED`, `API_KEY_INVALID`.
+         */
+        post: operations["IntegrationsController_addAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/provider-accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a provider account
+         * @description Requires `provider_account.manage`. Rename, reorder, replace the key, turn off or remove (`ARCHIVED`, which also forgets the key).
+         */
+        patch: operations["IntegrationsController_changeAccount"];
+        trace?: never;
+    };
+    "/api/v1/messaging/provider-accounts/{accountId}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a provider account’s key and balance
+         * @description Requires `provider_account.manage`. A refusal is reported in `lastError`, not as an error response.
+         */
+        post: operations["IntegrationsController_checkAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Messages sent, newest first
+         * @description Requires `message.read` or `message.approve`.
+         */
+        get: operations["MessagingController_runs"];
+        put?: never;
+        /**
+         * Send a message to many people, now or later
+         * @description Requires `message.send` and what the Directory requires for the same filters. 409 `AUDIENCE_CHANGED`, `MONTHLY_LIMIT_REACHED`, `SENDER_ID_NOT_APPROVED`; 422 `NO_RECIPIENTS`.
+         */
+        post: operations["MessagingController_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One message and how it is going
+         * @description Requires `message.read` or `message.approve`.
+         */
+        get: operations["MessagingController_run"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/runs/{runId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a waiting message
+         * @description Requires `message.approve`. 409 `SECOND_PERSON_REQUIRED` when the caller wrote it and it is over the approval limit, `MESSAGE_RUN_EXPIRED`, `MESSAGE_RUN_STATE`.
+         */
+        post: operations["MessagingController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop what has not been sent yet
+         * @description Requires `message.send` or `message.approve`. 409 `MESSAGE_RUN_STATE`.
+         */
+        post: operations["MessagingController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/runs/{runId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Each person’s copy and its delivery
+         * @description Requires `message.read` or `message.approve`. Numbers are partly hidden.
+         */
+        get: operations["MessagingController_runMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/runs/{runId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send again what a provider refused
+         * @description Requires `message.send`. Unconfirmed messages are never included, because they may have arrived. 409 `NOTHING_TO_RETRY`, `MESSAGE_RUN_EXPIRED`.
+         */
+        post: operations["MessagingController_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/sender-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a sender ID to a provider account
+         * @description Requires `provider_account.manage`. With `register`, asks the provider to register it when its API can. 409 `SENDER_ID_TAKEN` or the provider’s refusal; 422 `SENDER_ID_INVALID`.
+         */
+        post: operations["IntegrationsController_addSender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/sender-ids/{senderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Record a sender ID’s status
+         * @description Requires `provider_account.manage`. For providers that show approval only on their website.
+         */
+        patch: operations["IntegrationsController_setSenderStatus"];
+        trace?: never;
+    };
+    "/api/v1/messaging/sender-ids/{senderId}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the provider whether a sender ID is approved
+         * @description Requires `provider_account.manage`. 409 `SENDER_STATUS_BY_HAND` when the provider’s API cannot say.
+         */
+        post: operations["IntegrationsController_refreshSender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The sending rules
+         * @description Requires `messaging_setting.update`. Defaults with version 0 until saved.
+         */
+        get: operations["IntegrationsController_settings"];
+        /**
+         * Change the sending rules
+         * @description Requires `messaging_setting.update`. 409 `MESSAGING_SETTINGS_CHANGED` when someone else saved first, `SENDER_ID_NOT_APPROVED`; 422 `PHONE_NUMBER_INVALID` for a test number.
+         */
+        put: operations["IntegrationsController_saveSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Message templates
+         * @description Requires any of `message.send`, `message_template.define` or `message_automation.define`.
+         */
+        get: operations["MessagingController_templates"];
+        put?: never;
+        /**
+         * Create a message template
+         * @description Requires `message_template.define`. For any purpose. 409 `MESSAGE_TEMPLATE_NAME_TAKEN`; 422 `MESSAGE_FIELD_UNKNOWN`.
+         */
+        post: operations["MessagingController_defineTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a message template
+         * @description Requires `message_template.define`. Automations use the new text from their next message.
+         */
+        patch: operations["MessagingController_changeTemplate"];
+        trace?: never;
+    };
+    "/api/v1/messaging/templates/{templateId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a message template
+         * @description Requires `message_template.define`. 409 `MESSAGE_TEMPLATE_IN_USE` while an automation that is on uses it.
+         */
+        post: operations["MessagingController_archiveTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/test-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send one real SMS through one account now
+         * @description Requires `provider_account.manage`. Charged and recorded like any message. 409 `NOT_A_TEST_NUMBER` while only test numbers are allowed; 422 `PHONE_NUMBER_INVALID`.
+         */
+        post: operations["IntegrationsController_sendTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/upcoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who will hear from the organization in the coming days
+         * @description Requires `person.read` and any of `message.read`, `message.send` or `message_automation.define`. Automations about dates the caller may not read are only counted.
+         */
+        get: operations["AutomationsController_upcoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * SMS used and what they cost
+         * @description Requires `message_usage.read`. Cost uses the current price per SMS. 422 `PERIOD_INVALID` over one year.
+         */
+        get: operations["MessagingController_usage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/usage/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Messages sent and failed per month
+         * @description Requires `message_usage.read`. The current month last. Each message is counted once; practice messages are not counted.
+         */
+        get: operations["MessagingController_monthly"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -605,7 +2137,103 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /**
+         * Update identity and contact
+         * @description Requires `person.update`. Absent fields are unchanged; `null` clears an optional field; `fullName` stays required. A request that changes nothing writes nothing. Audit and outbox name the changed fields, never their values.
+         */
+        patch: operations["PeopleController_update"];
+        trace?: never;
+    };
+    "/api/v1/people/{personId}/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A person’s achievements
+         * @description Requires `achievement.read`. Revoked ones included, newest first.
+         */
+        get: operations["AchievementsController_list"];
+        put?: never;
+        /**
+         * Record an achievement for a person
+         * @description Requires `achievement.award`. `achievedOn` between 1900-01-01 and today (422 `ACHIEVEMENT_DATE_INVALID`).
+         */
+        post: operations["AchievementsController_award"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{personId}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A person’s first visit and latest attendance
+         * @description Requires `person.read` and `attendance.record`, both organization-wide. The latest 50 events they were marked at.
+         */
+        get: operations["PersonAttendanceController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{personId}/contact-preference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether a person agreed to messages
+         * @description Requires any of `message.read`, `message.send` or `contact_preference.update`. Null when nothing is recorded.
+         */
+        get: operations["MessagingController_preference"];
+        /**
+         * Record a person’s choice about messages
+         * @description Requires `contact_preference.update`. An opt-out also stops messages already waiting.
+         */
+        put: operations["MessagingController_setPreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{personId}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get personal details
+         * @description Requires `person_detail.read`: date of birth, place of birth and nationality. A person of another organization returns 404.
+         */
+        get: operations["PeopleController_details"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update personal details
+         * @description Requires `person_detail.update`. Same rules as updating identity; the date of birth must fall between 1900-01-01 and today (422 `PERSON_BIRTH_DATE_INVALID`).
+         */
+        patch: operations["PeopleController_updateDetails"];
         trace?: never;
     };
     "/api/v1/people/{personId}/memberships": {
@@ -632,6 +2260,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/people/{personId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Messages sent to one person
+         * @description Requires `message.read`. Newest first.
+         */
+        get: operations["MessagingController_personMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/people/{personId}/participations": {
         parameters: {
             query?: never;
@@ -646,6 +2294,250 @@ export interface paths {
         get: operations["ParticipationsController_forPerson"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{personId}/residence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get residence
+         * @description Requires `residence.read`: region, district, locality, address and directions, with `precision` saying how exactly the place is known. Every member is null when nothing is recorded. A person of another organization returns 404.
+         */
+        get: operations["PeopleController_residence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update residence
+         * @description Requires `residence.update`. Absent fields are unchanged; `null` clears. Choosing a listed locality sets its district and region, and a district sets its region; naming a different one is 422 `RESIDENCE_PLACE_MISMATCH`, an unknown one 422 `RESIDENCE_PLACE_UNKNOWN`. Audit and outbox name the changed fields, never the address.
+         */
+        patch: operations["PeopleController_changeResidence"];
+        trace?: never;
+    };
+    "/api/v1/people/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a CSV of people for review
+         * @description Requires `person.import` and `person.create`. Send the file as `text/csv` (up to 2 MB, 2,000 rows). Headings are matched by name (Full name or Given + Family name, Gender, Phone, Email, Date of birth…). Every row is validated like the forms and checked for possible duplicates; nothing is created until commit. Personal-detail columns are used only with `person_detail.update`. 400 `CSV_UNTERMINATED_QUOTE`, `IMPORT_NO_ROWS`, `IMPORT_TOO_MANY_ROWS`; 422 `IMPORT_NAME_COLUMN_MISSING`.
+         */
+        post: operations["PeopleImportsController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/imports/{importId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An import with its validated rows
+         * @description Requires `person.import`.
+         */
+        get: operations["PeopleImportsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/imports/{importId}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create the people of a draft import
+         * @description Requires `person.import` and `person.create`. Creates every valid row not in `skipLines`, all in one transaction with an audit entry and event each. 409 `IMPORT_NOT_DRAFT` when already committed or discarded.
+         */
+        post: operations["PeopleImportsController_commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/imports/{importId}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discard a draft import
+         * @description Requires `person.import`. 409 `IMPORT_NOT_DRAFT` otherwise.
+         */
+        post: operations["PeopleImportsController_discard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/districts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ghana districts
+         * @description Requires `residence.update`. Ordered by name; one region's with `regionCode`. Regions and districts: HDX COD-AB Ghana (OCHA, CC BY-IGO). Localities: © OpenStreetMap contributors (ODbL).
+         */
+        get: operations["PlacesController_districts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/localities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Ghana localities
+         * @description Requires `residence.update`. Towns, suburbs, neighbourhoods and villages whose name, or a word in it, starts with `search`; names that start with it come first, then larger places. Regions and districts: HDX COD-AB Ghana (OCHA, CC BY-IGO). Localities: © OpenStreetMap contributors (ODbL).
+         */
+        get: operations["PlacesController_localities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ghana regions
+         * @description Requires `residence.update`. Ordered by name. Regions and districts: HDX COD-AB Ghana (OCHA, CC BY-IGO). Localities: © OpenStreetMap contributors (ODbL).
+         */
+        get: operations["PlacesController_regions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The report catalogue
+         * @description Every report with the actions it requires and whether the caller holds them (`available`). 403 when none is available.
+         */
+        get: operations["ReportsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Run a report
+         * @description Requires every action the report lists, organization-wide. A period defaults to the current year, a month to the current month. At most 5,000 rows (`truncated`). 404 `REPORT_NOT_FOUND`.
+         */
+        get: operations["ReportsController_run"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{key}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export a report as CSV
+         * @description Requires `person.export` and every action the report lists. At most 10,000 rows. Audited as `person.export`.
+         */
+        post: operations["ReportsController_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{key}/export/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export a report for a printable document
+         * @description Requires what the CSV export requires. The report as JSON for the web app to lay out as a PDF. More than 2,000 rows is 422 `EXPORT_DOCUMENT_TOO_LONG`. Audited as `person.export` with format `pdf`. Send no Idempotency-Key: a stored response would keep the personal data.
+         */
+        post: operations["ReportsController_exportDocument"];
         delete?: never;
         options?: never;
         head?: never;
@@ -730,6 +2622,174 @@ export interface paths {
          */
         put: operations["DefinitionsController_permissions"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfer-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The organization’s kinds of transfer
+         * @description Requires any of `transfer.read`, `transfer.request` or `transfer_type.define`.
+         */
+        get: operations["TransfersController_listTypes"];
+        put?: never;
+        /**
+         * Define a kind of transfer
+         * @description Requires `transfer_type.define`. 409 `TRANSFER_TYPE_NAME_TAKEN`; 422 `TRANSFER_TYPE_INVALID`.
+         */
+        post: operations["TransfersController_defineType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfer-types/{transferTypeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a kind of transfer
+         * @description Requires `transfer_type.define`. Every field is replaced. Open requests keep their units; the new rules apply to new requests and to how an open request completes (approval). 409 `TRANSFER_TYPE_ARCHIVED`.
+         */
+        patch: operations["TransfersController_changeType"];
+        trace?: never;
+    };
+    "/api/v1/transfer-types/{transferTypeId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a kind of transfer
+         * @description Requires `transfer_type.define`. No new requests; history stays.
+         */
+        post: operations["TransfersController_archiveType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Transfer requests, newest first
+         * @description Requires `transfer.read`. Names only with `person.read`.
+         */
+        get: operations["TransfersController_list"];
+        put?: never;
+        /**
+         * Request a transfer
+         * @description Requires `transfer.request`. Under a type that needs no approval it completes at once. 409 `TRANSFER_ALREADY_OPEN`, `TRANSFER_ALREADY_IN_TARGET`, `TRANSFER_SOURCE_NOT_ACTIVE`, `UNIT_ARCHIVED`; 422 `TRANSFER_SOURCE_REQUIRED`, `TRANSFER_SOURCE_NOT_ALLOWED`, `TRANSFER_TARGET_NOT_ALLOWED`, `TRANSFER_SAME_UNIT`.
+         */
+        post: operations["TransfersController_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transferId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A transfer request
+         * @description Requires `transfer.read`.
+         */
+        get: operations["TransfersController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transferId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve and apply a transfer
+         * @description Requires `transfer.approve`. MOVE ends the source participation with its assignments and derived access (V04-ADR-013) and adds an active participation in the target; ADD only adds the target. 409 `TRANSFER_NOT_OPEN`.
+         */
+        post: operations["TransfersController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transferId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a transfer request
+         * @description Requires `transfer.request`. 409 `TRANSFER_NOT_OPEN`.
+         */
+        post: operations["TransfersController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transferId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject a transfer
+         * @description Requires `transfer.approve`. 409 `TRANSFER_NOT_OPEN`.
+         */
+        post: operations["TransfersController_reject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -872,6 +2932,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visitors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * First-time visitors and how far each has come
+         * @description Requires `visitor.read`. `stage` is worked out: JOINED is an active member, RETURNED was marked at a later event. `stages` counts the whole period.
+         */
+        get: operations["VisitorsController_list"];
+        put?: never;
+        /**
+         * Record a first-time visitor
+         * @description Requires `visitor.capture` (and `person.read` to name who invited them). Registers the person, marks them present and opens a follow-up as configured. 409 `PHONE_ON_RECORD` unless `personId` or `differentPerson` says who it is. Never makes anyone a member.
+         */
+        post: operations["VisitorsController_capture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visitors/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Who already has this phone number
+         * @description Requires `visitor.capture`. Needs the whole number; returns a first name and an initial only, never a record.
+         */
+        post: operations["VisitorsController_match"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -918,6 +3022,363 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AbsencesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        after: number;
+                        enabled: boolean;
+                        items: {
+                            followUp: {
+                                assignedTo: string | null;
+                                /** Format: uuid */
+                                id: string;
+                            } | null;
+                            /** Format: date */
+                            lastMissedOn: string;
+                            lastMissedTitle: string;
+                            /** Format: date */
+                            lastSeenOn: string | null;
+                            missed: number;
+                            name: string;
+                            /** Format: uuid */
+                            personId: string;
+                            units: string[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AbsencesController_dismiss: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    personIds: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Fewer than asked when someone came back or is already being followed up */
+                        changed: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AbsencesController_followUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    assignedToUserId?: string | null;
+                    /**
+                     * Format: date
+                     * @default null
+                     */
+                    dueOn?: string | null;
+                    personIds: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Fewer than asked when someone came back or is already being followed up */
+                        changed: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
     AccessController_list: {
         parameters: {
             query?: never;
@@ -2177,7 +4638,7 @@ export interface operations {
                      * @example MEMBERSHIP_OFFICER
                      * @enum {string}
                      */
-                    preset: "ORGANIZATION_ADMINISTRATOR" | "MEMBERSHIP_OFFICER" | "PEOPLE_CLERK" | "AUDITOR";
+                    preset: "ORGANIZATION_ADMINISTRATOR" | "MEMBERSHIP_OFFICER" | "PEOPLE_CLERK" | "USHER" | "AUDITOR";
                 };
             };
         };
@@ -2222,7 +4683,7 @@ export interface operations {
                         grantedActions: string[];
                         grantedCount: number;
                         /** @enum {string} */
-                        preset: "ORGANIZATION_ADMINISTRATOR" | "MEMBERSHIP_OFFICER" | "PEOPLE_CLERK" | "AUDITOR";
+                        preset: "ORGANIZATION_ADMINISTRATOR" | "MEMBERSHIP_OFFICER" | "PEOPLE_CLERK" | "USHER" | "AUDITOR";
                         /** @description Already held as an organization-wide direct grant */
                         skippedActions: string[];
                         skippedCount: number;
@@ -2574,7 +5035,7 @@ export interface operations {
                             actions: string[];
                             description: string;
                             /** @enum {string} */
-                            key: "ORGANIZATION_ADMINISTRATOR" | "MEMBERSHIP_OFFICER" | "PEOPLE_CLERK" | "AUDITOR";
+                            key: "ORGANIZATION_ADMINISTRATOR" | "MEMBERSHIP_OFFICER" | "PEOPLE_CLERK" | "USHER" | "AUDITOR";
                             label: string;
                         }[];
                     };
@@ -2610,6 +5071,829 @@ export interface operations {
             };
             /** @description Authenticated but not permitted */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AchievementsController_listTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            category: string | null;
+                            description: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AchievementsController_defineType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Free grouping, e.g. Discipleship, Service, Education
+                     * @default null
+                     */
+                    category?: string | null;
+                    /** @default null */
+                    description?: string | null;
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        category: string | null;
+                        description: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AchievementsController_changeType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                achievementTypeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Free grouping, e.g. Discipleship, Service, Education
+                     * @default null
+                     */
+                    category?: string | null;
+                    /** @default null */
+                    description?: string | null;
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        category: string | null;
+                        description: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AchievementsController_archiveType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                achievementTypeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        category: string | null;
+                        description: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AchievementsController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                achievementId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        achievedOn: string;
+                        /** Format: uuid */
+                        achievementTypeId: string;
+                        category: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        note: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** Format: date-time */
+                        recordedAt: string;
+                        /** Format: date-time */
+                        revokedAt: string | null;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "REVOKED";
+                        typeName: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3780,6 +7064,7349 @@ export interface operations {
             };
         };
     };
+    DirectoryController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        columns: {
+                            ageGroups: boolean;
+                            membership: boolean;
+                            roles: boolean;
+                            units: boolean;
+                        };
+                        items: {
+                            ageGroup: {
+                                id: string;
+                                label: string;
+                                subgroup: string | null;
+                            } | null;
+                            email: string | null;
+                            fullName: string;
+                            /** @enum {string|null} */
+                            gender: "FEMALE" | "MALE" | null;
+                            membership: {
+                                /** Format: date-time */
+                                approvedAt: string | null;
+                                /** Format: date-time */
+                                endedAt: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                memberCode: string | null;
+                                /** Format: date-time */
+                                registeredAt: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "ACTIVE" | "INACTIVE";
+                            } | null;
+                            /** Format: uuid */
+                            personId: string;
+                            phone: string | null;
+                            /** Format: date-time */
+                            recordedAt: string;
+                            roles: {
+                                /** Format: uuid */
+                                definitionId: string;
+                                /** @enum {string} */
+                                kind: "POSITION" | "FUNCTION";
+                                title: string;
+                                unitName: string;
+                            }[] | null;
+                            units: {
+                                classification: string;
+                                name: string;
+                                /** Format: uuid */
+                                unitId: string;
+                            }[] | null;
+                        }[];
+                        nextCursor: string | null;
+                        /** @description Matching people, on the first page only */
+                        total: number | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    DirectoryController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ageGroup?: string;
+                    /** @enum {string} */
+                    gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                    includeSubunits?: boolean;
+                    /** @enum {string} */
+                    membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                    roleTitle?: string;
+                    search?: string;
+                    /** @enum {string} */
+                    sort?: "name" | "memberCode" | "recent";
+                    /** Format: uuid */
+                    unitId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description CSV file (UTF-8 with BOM, CRLF line ends), offered as a download. `X-Row-Count` gives the rows written. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    DirectoryController_exportDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ageGroup?: string;
+                    /** @enum {string} */
+                    gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                    includeSubunits?: boolean;
+                    /** @enum {string} */
+                    membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                    roleTitle?: string;
+                    search?: string;
+                    /** @enum {string} */
+                    sort?: "name" | "memberCode" | "recent";
+                    /** Format: uuid */
+                    unitId?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        category: "MEMBERSHIP" | "PEOPLE" | "LEADERSHIP" | "CELEBRATIONS" | "MOVEMENT" | "ATTENDANCE";
+                        columns: {
+                            key: string;
+                            /** @enum {string} */
+                            kind: "text" | "number" | "date" | "dayMonth";
+                            label: string;
+                        }[];
+                        description: string;
+                        /** Format: date-time */
+                        generatedAt: string;
+                        names: {
+                            achievementType: string | null;
+                            eventType: string | null;
+                            unit: string | null;
+                        };
+                        params: {
+                            achievementTypeId?: string;
+                            eventTypeId?: string;
+                            from?: string;
+                            month?: number;
+                            roleTitle?: string;
+                            to?: string;
+                            unitId?: string;
+                        };
+                        rows: {
+                            [key: string]: string | number | (null);
+                        }[];
+                        /** @description The report key, or `directory` */
+                        source: string;
+                        title: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    DirectoryController_roleTitles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: string[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    DirectoryController_listViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            filters: {
+                                ageGroup?: string;
+                                /** @enum {string} */
+                                gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                                includeSubunits?: boolean;
+                                /** @enum {string} */
+                                membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                                roleTitle?: string;
+                                search?: string;
+                                /** @enum {string} */
+                                sort?: "name" | "memberCode" | "recent";
+                                /** Format: uuid */
+                                unitId?: string;
+                            };
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    DirectoryController_createView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    filters: {
+                        ageGroup?: string;
+                        /** @enum {string} */
+                        gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                        includeSubunits?: boolean;
+                        /** @enum {string} */
+                        membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                        roleTitle?: string;
+                        search?: string;
+                        /** @enum {string} */
+                        sort?: "name" | "memberCode" | "recent";
+                        /** Format: uuid */
+                        unitId?: string;
+                    };
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        filters: {
+                            ageGroup?: string;
+                            /** @enum {string} */
+                            gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                            includeSubunits?: boolean;
+                            /** @enum {string} */
+                            membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                            roleTitle?: string;
+                            search?: string;
+                            /** @enum {string} */
+                            sort?: "name" | "memberCode" | "recent";
+                            /** Format: uuid */
+                            unitId?: string;
+                        };
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    DirectoryController_updateView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                viewId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    filters?: {
+                        ageGroup?: string;
+                        /** @enum {string} */
+                        gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                        includeSubunits?: boolean;
+                        /** @enum {string} */
+                        membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                        roleTitle?: string;
+                        search?: string;
+                        /** @enum {string} */
+                        sort?: "name" | "memberCode" | "recent";
+                        /** Format: uuid */
+                        unitId?: string;
+                    };
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        filters: {
+                            ageGroup?: string;
+                            /** @enum {string} */
+                            gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                            includeSubunits?: boolean;
+                            /** @enum {string} */
+                            membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                            roleTitle?: string;
+                            search?: string;
+                            /** @enum {string} */
+                            sort?: "name" | "memberCode" | "recent";
+                            /** Format: uuid */
+                            unitId?: string;
+                        };
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    DirectoryController_archiveView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                viewId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventSettingsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        absenceAfter: number;
+                        absenceDueDays: number;
+                        absenceEnabled: boolean;
+                        absenceOpensFollowUp: boolean;
+                        /** Format: uuid */
+                        absenceOwnerUserId: string | null;
+                        attendanceTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        }[];
+                        countGroups: {
+                            key: string;
+                            label: string;
+                            parts: {
+                                key: string;
+                                label: string;
+                            }[];
+                        }[];
+                        eventTypes: {
+                            /** Format: uuid */
+                            attendanceTypeId: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            tracksAbsence: boolean;
+                        }[];
+                        followUpVisitors: boolean;
+                        version: number;
+                        visitInterests: string[];
+                        visitorDueDays: number;
+                        /** Format: uuid */
+                        visitorOwnerUserId: string | null;
+                        visitSources: string[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventSettingsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    absenceAfter: number;
+                    absenceDueDays: number;
+                    absenceEnabled: boolean;
+                    absenceOpensFollowUp: boolean;
+                    /** Format: uuid */
+                    absenceOwnerUserId: string | null;
+                    countGroups: {
+                        key: string;
+                        label: string;
+                        parts: {
+                            key: string;
+                            label: string;
+                        }[];
+                    }[];
+                    followUpVisitors: boolean;
+                    version: number;
+                    visitInterests: string[];
+                    visitorDueDays: number;
+                    /** Format: uuid */
+                    visitorOwnerUserId: string | null;
+                    visitSources: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        absenceAfter: number;
+                        absenceDueDays: number;
+                        absenceEnabled: boolean;
+                        absenceOpensFollowUp: boolean;
+                        /** Format: uuid */
+                        absenceOwnerUserId: string | null;
+                        attendanceTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        }[];
+                        countGroups: {
+                            key: string;
+                            label: string;
+                            parts: {
+                                key: string;
+                                label: string;
+                            }[];
+                        }[];
+                        eventTypes: {
+                            /** Format: uuid */
+                            attendanceTypeId: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            tracksAbsence: boolean;
+                        }[];
+                        followUpVisitors: boolean;
+                        version: number;
+                        visitInterests: string[];
+                        visitorDueDays: number;
+                        /** Format: uuid */
+                        visitorOwnerUserId: string | null;
+                        visitSources: string[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventSettingsController_addAttendanceType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /**
+                     * @default ACTIVE
+                     * @enum {string}
+                     */
+                    status?: "ACTIVE" | "ARCHIVED";
+                    takesCount: boolean;
+                    takesNames: boolean;
+                    takesVisitors: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        absenceAfter: number;
+                        absenceDueDays: number;
+                        absenceEnabled: boolean;
+                        absenceOpensFollowUp: boolean;
+                        /** Format: uuid */
+                        absenceOwnerUserId: string | null;
+                        attendanceTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        }[];
+                        countGroups: {
+                            key: string;
+                            label: string;
+                            parts: {
+                                key: string;
+                                label: string;
+                            }[];
+                        }[];
+                        eventTypes: {
+                            /** Format: uuid */
+                            attendanceTypeId: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            tracksAbsence: boolean;
+                        }[];
+                        followUpVisitors: boolean;
+                        version: number;
+                        visitInterests: string[];
+                        visitorDueDays: number;
+                        /** Format: uuid */
+                        visitorOwnerUserId: string | null;
+                        visitSources: string[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventSettingsController_changeAttendanceType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /**
+                     * @default ACTIVE
+                     * @enum {string}
+                     */
+                    status?: "ACTIVE" | "ARCHIVED";
+                    takesCount: boolean;
+                    takesNames: boolean;
+                    takesVisitors: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        absenceAfter: number;
+                        absenceDueDays: number;
+                        absenceEnabled: boolean;
+                        absenceOpensFollowUp: boolean;
+                        /** Format: uuid */
+                        absenceOwnerUserId: string | null;
+                        attendanceTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        }[];
+                        countGroups: {
+                            key: string;
+                            label: string;
+                            parts: {
+                                key: string;
+                                label: string;
+                            }[];
+                        }[];
+                        eventTypes: {
+                            /** Format: uuid */
+                            attendanceTypeId: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            tracksAbsence: boolean;
+                        }[];
+                        followUpVisitors: boolean;
+                        version: number;
+                        visitInterests: string[];
+                        visitorDueDays: number;
+                        /** Format: uuid */
+                        visitorOwnerUserId: string | null;
+                        visitSources: string[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventSettingsController_addEventType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    attendanceTypeId: string | null;
+                    name: string;
+                    /**
+                     * @default ACTIVE
+                     * @enum {string}
+                     */
+                    status?: "ACTIVE" | "ARCHIVED";
+                    /** @default true */
+                    tracksAbsence?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        absenceAfter: number;
+                        absenceDueDays: number;
+                        absenceEnabled: boolean;
+                        absenceOpensFollowUp: boolean;
+                        /** Format: uuid */
+                        absenceOwnerUserId: string | null;
+                        attendanceTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        }[];
+                        countGroups: {
+                            key: string;
+                            label: string;
+                            parts: {
+                                key: string;
+                                label: string;
+                            }[];
+                        }[];
+                        eventTypes: {
+                            /** Format: uuid */
+                            attendanceTypeId: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            tracksAbsence: boolean;
+                        }[];
+                        followUpVisitors: boolean;
+                        version: number;
+                        visitInterests: string[];
+                        visitorDueDays: number;
+                        /** Format: uuid */
+                        visitorOwnerUserId: string | null;
+                        visitSources: string[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventSettingsController_changeEventType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    attendanceTypeId: string | null;
+                    name: string;
+                    /**
+                     * @default ACTIVE
+                     * @enum {string}
+                     */
+                    status?: "ACTIVE" | "ARCHIVED";
+                    /** @default true */
+                    tracksAbsence?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        absenceAfter: number;
+                        absenceDueDays: number;
+                        absenceEnabled: boolean;
+                        absenceOpensFollowUp: boolean;
+                        /** Format: uuid */
+                        absenceOwnerUserId: string | null;
+                        attendanceTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        }[];
+                        countGroups: {
+                            key: string;
+                            label: string;
+                            parts: {
+                                key: string;
+                                label: string;
+                            }[];
+                        }[];
+                        eventTypes: {
+                            /** Format: uuid */
+                            attendanceTypeId: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            tracksAbsence: boolean;
+                        }[];
+                        followUpVisitors: boolean;
+                        version: number;
+                        visitInterests: string[];
+                        visitorDueDays: number;
+                        /** Format: uuid */
+                        visitorOwnerUserId: string | null;
+                        visitSources: string[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventSettingsController_addSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        absenceAfter: number;
+                        absenceDueDays: number;
+                        absenceEnabled: boolean;
+                        absenceOpensFollowUp: boolean;
+                        /** Format: uuid */
+                        absenceOwnerUserId: string | null;
+                        attendanceTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        }[];
+                        countGroups: {
+                            key: string;
+                            label: string;
+                            parts: {
+                                key: string;
+                                label: string;
+                            }[];
+                        }[];
+                        eventTypes: {
+                            /** Format: uuid */
+                            attendanceTypeId: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            tracksAbsence: boolean;
+                        }[];
+                        followUpVisitors: boolean;
+                        version: number;
+                        visitInterests: string[];
+                        visitorDueDays: number;
+                        /** Format: uuid */
+                        visitorOwnerUserId: string | null;
+                        visitSources: string[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_list: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                unitId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            details: string | null;
+                            endTime: string | null;
+                            /** Format: date */
+                            heldOn: string;
+                            /** Format: uuid */
+                            id: string;
+                            numbers: {
+                                headcount: number | null;
+                                named: number;
+                                visitors: number;
+                            } | null;
+                            place: string | null;
+                            /** Format: uuid */
+                            seriesId: string | null;
+                            startTime: string;
+                            /** @enum {string} */
+                            status: "SCHEDULED" | "CANCELLED" | "DID_NOT_MEET";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                            title: string;
+                            /** Format: uuid */
+                            typeId: string;
+                            typeName: string;
+                            /** Format: uuid */
+                            unitId: string | null;
+                            unitName: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    details?: string | null;
+                    /** @default null */
+                    endTime?: string | null;
+                    /** Format: date */
+                    heldOn: string;
+                    /** @default null */
+                    place?: string | null;
+                    /** @default null */
+                    repeat?: ({
+                        /** @enum {string} */
+                        kind: "WEEKLY";
+                        /** Format: date */
+                        until: string;
+                        weekdays: number[];
+                    } | {
+                        /** @enum {string} */
+                        kind: "MONTHLY";
+                        /** Format: date */
+                        until: string;
+                        week: number;
+                        weekday: number;
+                    }) | null;
+                    startTime: string;
+                    title: string;
+                    /** Format: uuid */
+                    typeId: string;
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    unitId?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        created: number;
+                        event: {
+                            details: string | null;
+                            endTime: string | null;
+                            /** Format: date */
+                            heldOn: string;
+                            /** Format: uuid */
+                            id: string;
+                            numbers: {
+                                headcount: number | null;
+                                named: number;
+                                visitors: number;
+                            } | null;
+                            place: string | null;
+                            /** Format: uuid */
+                            seriesId: string | null;
+                            startTime: string;
+                            /** @enum {string} */
+                            status: "SCHEDULED" | "CANCELLED" | "DID_NOT_MEET";
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                            title: string;
+                            /** Format: uuid */
+                            typeId: string;
+                            typeName: string;
+                            /** Format: uuid */
+                            unitId: string | null;
+                            unitName: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        details: string | null;
+                        endTime: string | null;
+                        /** Format: date */
+                        heldOn: string;
+                        /** Format: uuid */
+                        id: string;
+                        numbers: {
+                            headcount: number | null;
+                            named: number;
+                            visitors: number;
+                        } | null;
+                        place: string | null;
+                        /** Format: uuid */
+                        seriesId: string | null;
+                        startTime: string;
+                        /** @enum {string} */
+                        status: "SCHEDULED" | "CANCELLED" | "DID_NOT_MEET";
+                        takesCount: boolean;
+                        takesNames: boolean;
+                        takesVisitors: boolean;
+                        title: string;
+                        /** Format: uuid */
+                        typeId: string;
+                        typeName: string;
+                        /** Format: uuid */
+                        unitId: string | null;
+                        unitName: string | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    details?: string | null;
+                    /** @default null */
+                    endTime?: string | null;
+                    /** @default false */
+                    following?: boolean;
+                    /** Format: date */
+                    heldOn: string;
+                    /** @default null */
+                    place?: string | null;
+                    startTime: string;
+                    title: string;
+                    /** Format: uuid */
+                    typeId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        details: string | null;
+                        endTime: string | null;
+                        /** Format: date */
+                        heldOn: string;
+                        /** Format: uuid */
+                        id: string;
+                        numbers: {
+                            headcount: number | null;
+                            named: number;
+                            visitors: number;
+                        } | null;
+                        place: string | null;
+                        /** Format: uuid */
+                        seriesId: string | null;
+                        startTime: string;
+                        /** @enum {string} */
+                        status: "SCHEDULED" | "CANCELLED" | "DID_NOT_MEET";
+                        takesCount: boolean;
+                        takesNames: boolean;
+                        takesVisitors: boolean;
+                        title: string;
+                        /** Format: uuid */
+                        typeId: string;
+                        typeName: string;
+                        /** Format: uuid */
+                        unitId: string | null;
+                        unitName: string | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_numbers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        headcount: {
+                            lines: {
+                                count: number | null;
+                                group: string | null;
+                                key: string;
+                                label: string;
+                            }[];
+                            total: number | null;
+                        } | null;
+                        may: {
+                            correct: boolean;
+                            count: boolean;
+                        };
+                        named: number | null;
+                        registers: {
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            finishedBy: string | null;
+                            marked: number;
+                            mayRecord: boolean;
+                            people: number | null;
+                            /** Format: uuid */
+                            unitId: string | null;
+                            unitName: string | null;
+                        }[];
+                        takes: {
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        };
+                        visitors: number | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    counts: {
+                        count: number | null;
+                        key: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        headcount: {
+                            lines: {
+                                count: number | null;
+                                group: string | null;
+                                key: string;
+                                label: string;
+                            }[];
+                            total: number | null;
+                        } | null;
+                        may: {
+                            correct: boolean;
+                            count: boolean;
+                        };
+                        named: number | null;
+                        registers: {
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            finishedBy: string | null;
+                            marked: number;
+                            mayRecord: boolean;
+                            people: number | null;
+                            /** Format: uuid */
+                            unitId: string | null;
+                            unitName: string | null;
+                        }[];
+                        takes: {
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        };
+                        visitors: number | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    unitId?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        headcount: {
+                            lines: {
+                                count: number | null;
+                                group: string | null;
+                                key: string;
+                                label: string;
+                            }[];
+                            total: number | null;
+                        } | null;
+                        may: {
+                            correct: boolean;
+                            count: boolean;
+                        };
+                        named: number | null;
+                        registers: {
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            finishedBy: string | null;
+                            marked: number;
+                            mayRecord: boolean;
+                            people: number | null;
+                            /** Format: uuid */
+                            unitId: string | null;
+                            unitName: string | null;
+                        }[];
+                        takes: {
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        };
+                        visitors: number | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_people: {
+        parameters: {
+            query?: {
+                search?: string;
+                unitId?: string;
+            };
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            name: string;
+                            /** Format: uuid */
+                            personId: string;
+                            present: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_mark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    marks: {
+                        /** Format: uuid */
+                        personId: string;
+                        present: boolean;
+                    }[];
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    unitId?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        headcount: {
+                            lines: {
+                                count: number | null;
+                                group: string | null;
+                                key: string;
+                                label: string;
+                            }[];
+                            total: number | null;
+                        } | null;
+                        may: {
+                            correct: boolean;
+                            count: boolean;
+                        };
+                        named: number | null;
+                        registers: {
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            finishedBy: string | null;
+                            marked: number;
+                            mayRecord: boolean;
+                            people: number | null;
+                            /** Format: uuid */
+                            unitId: string | null;
+                            unitName: string | null;
+                        }[];
+                        takes: {
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        };
+                        visitors: number | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    unitId?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        headcount: {
+                            lines: {
+                                count: number | null;
+                                group: string | null;
+                                key: string;
+                                label: string;
+                            }[];
+                            total: number | null;
+                        } | null;
+                        may: {
+                            correct: boolean;
+                            count: boolean;
+                        };
+                        named: number | null;
+                        registers: {
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            finishedBy: string | null;
+                            marked: number;
+                            mayRecord: boolean;
+                            people: number | null;
+                            /** Format: uuid */
+                            unitId: string | null;
+                            unitName: string | null;
+                        }[];
+                        takes: {
+                            takesCount: boolean;
+                            takesNames: boolean;
+                            takesVisitors: boolean;
+                        };
+                        visitors: number | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default false */
+                    following?: boolean;
+                    /** @enum {string} */
+                    status: "SCHEDULED" | "CANCELLED" | "DID_NOT_MEET";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        details: string | null;
+                        endTime: string | null;
+                        /** Format: date */
+                        heldOn: string;
+                        /** Format: uuid */
+                        id: string;
+                        numbers: {
+                            headcount: number | null;
+                            named: number;
+                            visitors: number;
+                        } | null;
+                        place: string | null;
+                        /** Format: uuid */
+                        seriesId: string | null;
+                        startTime: string;
+                        /** @enum {string} */
+                        status: "SCHEDULED" | "CANCELLED" | "DID_NOT_MEET";
+                        takesCount: boolean;
+                        takesNames: boolean;
+                        takesVisitors: boolean;
+                        title: string;
+                        /** Format: uuid */
+                        typeId: string;
+                        typeName: string;
+                        /** Format: uuid */
+                        unitId: string | null;
+                        unitName: string | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    FollowUpsController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                mine?: "true" | "false";
+                offset?: number;
+                overdue?: "true" | "false";
+                personId?: string;
+                status?: "OPEN" | "CLOSED";
+                unassigned?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            assignedTo: string | null;
+                            /** Format: uuid */
+                            assignedToUserId: string | null;
+                            /** Format: date-time */
+                            closedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            createdBy: string | null;
+                            /** Format: date */
+                            dueOn: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            lastContactAt: string | null;
+                            noteCount: number;
+                            outcome: string | null;
+                            /** Format: uuid */
+                            personId: string;
+                            personName: string;
+                            reason: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "CLOSED";
+                        }[];
+                        total: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    FollowUpsController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    assignedToUserId?: string | null;
+                    /**
+                     * Format: date
+                     * @default null
+                     */
+                    dueOn?: string | null;
+                    /** Format: uuid */
+                    personId: string;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assignedTo: string | null;
+                        /** Format: uuid */
+                        assignedToUserId: string | null;
+                        /** Format: date-time */
+                        closedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        /** Format: date */
+                        dueOn: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        lastContactAt: string | null;
+                        noteCount: number;
+                        notes: {
+                            author: string | null;
+                            /** @description Null when the note is sensitive and the caller may not read it */
+                            body: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CALL" | "VISIT" | "SMS" | "WHATSAPP" | "MEETING" | "NOTE";
+                            sensitive: boolean;
+                        }[];
+                        outcome: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        personName: string;
+                        reason: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "CLOSED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    FollowUpsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followUpId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assignedTo: string | null;
+                        /** Format: uuid */
+                        assignedToUserId: string | null;
+                        /** Format: date-time */
+                        closedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        /** Format: date */
+                        dueOn: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        lastContactAt: string | null;
+                        noteCount: number;
+                        notes: {
+                            author: string | null;
+                            /** @description Null when the note is sensitive and the caller may not read it */
+                            body: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CALL" | "VISIT" | "SMS" | "WHATSAPP" | "MEETING" | "NOTE";
+                            sensitive: boolean;
+                        }[];
+                        outcome: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        personName: string;
+                        reason: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "CLOSED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    FollowUpsController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followUpId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    assignedToUserId?: string | null;
+                    /**
+                     * Format: date
+                     * @default null
+                     */
+                    dueOn?: string | null;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assignedTo: string | null;
+                        /** Format: uuid */
+                        assignedToUserId: string | null;
+                        /** Format: date-time */
+                        closedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        /** Format: date */
+                        dueOn: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        lastContactAt: string | null;
+                        noteCount: number;
+                        notes: {
+                            author: string | null;
+                            /** @description Null when the note is sensitive and the caller may not read it */
+                            body: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CALL" | "VISIT" | "SMS" | "WHATSAPP" | "MEETING" | "NOTE";
+                            sensitive: boolean;
+                        }[];
+                        outcome: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        personName: string;
+                        reason: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "CLOSED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    FollowUpsController_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followUpId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    outcome: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assignedTo: string | null;
+                        /** Format: uuid */
+                        assignedToUserId: string | null;
+                        /** Format: date-time */
+                        closedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        /** Format: date */
+                        dueOn: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        lastContactAt: string | null;
+                        noteCount: number;
+                        notes: {
+                            author: string | null;
+                            /** @description Null when the note is sensitive and the caller may not read it */
+                            body: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CALL" | "VISIT" | "SMS" | "WHATSAPP" | "MEETING" | "NOTE";
+                            sensitive: boolean;
+                        }[];
+                        outcome: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        personName: string;
+                        reason: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "CLOSED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    FollowUpsController_addNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followUpId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    /** @enum {string} */
+                    kind: "CALL" | "VISIT" | "SMS" | "WHATSAPP" | "MEETING" | "NOTE";
+                    /** @default false */
+                    sensitive?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assignedTo: string | null;
+                        /** Format: uuid */
+                        assignedToUserId: string | null;
+                        /** Format: date-time */
+                        closedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        /** Format: date */
+                        dueOn: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        lastContactAt: string | null;
+                        noteCount: number;
+                        notes: {
+                            author: string | null;
+                            /** @description Null when the note is sensitive and the caller may not read it */
+                            body: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CALL" | "VISIT" | "SMS" | "WHATSAPP" | "MEETING" | "NOTE";
+                            sensitive: boolean;
+                        }[];
+                        outcome: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        personName: string;
+                        reason: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "CLOSED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    FollowUpsController_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followUpId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assignedTo: string | null;
+                        /** Format: uuid */
+                        assignedToUserId: string | null;
+                        /** Format: date-time */
+                        closedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        /** Format: date */
+                        dueOn: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        lastContactAt: string | null;
+                        noteCount: number;
+                        notes: {
+                            author: string | null;
+                            /** @description Null when the note is sensitive and the caller may not read it */
+                            body: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CALL" | "VISIT" | "SMS" | "WHATSAPP" | "MEETING" | "NOTE";
+                            sensitive: boolean;
+                        }[];
+                        outcome: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        personName: string;
+                        reason: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "CLOSED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    FollowUpsController_assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            name: string;
+                            /** Format: uuid */
+                            userId: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MapController_listAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        districts: {
+                            code: string;
+                            count: number | null;
+                            regionCode: string;
+                        }[];
+                        /** Format: date-time */
+                        generatedAt: string;
+                        minimumCount: number;
+                        placement: {
+                            district: number;
+                            exact: number;
+                            hidden: number;
+                            locality: number;
+                            notPlaced: number;
+                            people: number;
+                        };
+                        regions: {
+                            code: string;
+                            count: number | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MapController_listPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        audience: "ORGANIZATION" | "UNITS";
+                        items: {
+                            districtCode: string | null;
+                            fullName: string;
+                            latitude: number;
+                            localityName: string | null;
+                            longitude: number;
+                            memberCode: string | null;
+                            /** Format: uuid */
+                            personId: string;
+                            /** @enum {string} */
+                            precision: "EXACT" | "LOCALITY";
+                            regionCode: string | null;
+                            /** @enum {string|null} */
+                            status: "PENDING" | "ACTIVE" | "INACTIVE" | null;
+                        }[];
+                        membership: boolean;
+                        truncated: boolean;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MapController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            districtCode: string | null;
+                            fullName: string;
+                            latitude: number;
+                            localityName: string | null;
+                            longitude: number;
+                            memberCode: string | null;
+                            /** Format: uuid */
+                            personId: string;
+                            /** @enum {string} */
+                            precision: "EXACT" | "LOCALITY";
+                            regionCode: string | null;
+                            /** @enum {string|null} */
+                            status: "PENDING" | "ACTIVE" | "INACTIVE" | null;
+                        }[];
+                        membership: boolean;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MapController_listUnplaced: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        canPlace: boolean;
+                        items: {
+                            fullName: string;
+                            /** Format: uuid */
+                            personId: string;
+                            placeName: string | null;
+                            /** @enum {string} */
+                            precision: "LOCALITY" | "DISTRICT" | "REGION" | "NONE";
+                        }[];
+                        total: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MembershipInsightsController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        distribution: {
+                            groups: {
+                                classification: string;
+                                female: number;
+                                male: number;
+                                name: string;
+                                /** Format: uuid */
+                                parentId: string | null;
+                                total: number;
+                                /** Format: uuid */
+                                unitId: string;
+                            }[];
+                            leadership: {
+                                /** @enum {string} */
+                                kind: "POSITION" | "FUNCTION";
+                                title: string;
+                                total: number;
+                            }[];
+                            other: {
+                                classification: string;
+                                female: number;
+                                male: number;
+                                name: string;
+                                /** Format: uuid */
+                                parentId: string | null;
+                                total: number;
+                                /** Format: uuid */
+                                unitId: string;
+                            }[];
+                            structure: {
+                                classification: string;
+                                female: number;
+                                male: number;
+                                name: string;
+                                /** Format: uuid */
+                                parentId: string | null;
+                                total: number;
+                                /** Format: uuid */
+                                unitId: string;
+                            }[];
+                        };
+                        figures: {
+                            active: {
+                                female: number;
+                                male: number;
+                                total: number;
+                                unknown: number;
+                            };
+                            ageGroups: {
+                                children: {
+                                    female: number;
+                                    id: string;
+                                    label: string;
+                                    male: number;
+                                    maxAge: number | null;
+                                    minAge: number;
+                                    total: number;
+                                    unknown: number;
+                                }[];
+                                female: number;
+                                id: string;
+                                label: string;
+                                male: number;
+                                maxAge: number | null;
+                                minAge: number;
+                                total: number;
+                                unknown: number;
+                            }[];
+                            endedThisYear: number;
+                            joinedLastMonth: number;
+                            joinedThisMonth: number;
+                            joinedThisMonthByAgeGroup: {
+                                count: number;
+                                id: string;
+                                label: string;
+                            }[];
+                            notMembers: number;
+                            pending: number;
+                            /** @description People in scope, members or not */
+                            people: number;
+                            unknownAge: {
+                                female: number;
+                                male: number;
+                                total: number;
+                                unknown: number;
+                            };
+                        };
+                        /** Format: date-time */
+                        generatedAt: string;
+                        settingsVersion: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MembershipInsightsController_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ageGroups: {
+                            children: {
+                                children: unknown[];
+                                id: string;
+                                label: string;
+                                maxAge: number | null;
+                                minAge: number;
+                            }[];
+                            id: string;
+                            label: string;
+                            maxAge: number | null;
+                            minAge: number;
+                        }[];
+                        groupings: {
+                            groupClassifications: string[];
+                            leadershipKinds: ("POSITION" | "FUNCTION")[];
+                            structureClassifications: string[];
+                        };
+                        isDefault: boolean;
+                        /** Format: date-time */
+                        updatedAt: string | null;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MembershipInsightsController_replaceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ageGroups: {
+                        /** @default [] */
+                        children?: {
+                            /** @description Always empty: sub-groups do not nest further */
+                            children?: unknown[];
+                            id: string;
+                            label: string;
+                            maxAge: number | null;
+                            minAge: number;
+                        }[];
+                        /** @description Stable key: lowercase letters, digits and hyphens */
+                        id: string;
+                        label: string;
+                        /** @description Null: "and above" */
+                        maxAge: number | null;
+                        minAge: number;
+                    }[];
+                    groupings: {
+                        /** @description Unit classifications counted as church groups */
+                        groupClassifications: string[];
+                        leadershipKinds: ("POSITION" | "FUNCTION")[];
+                        /** @description Unit classifications forming the structure: areas, districts, locals, branches */
+                        structureClassifications: string[];
+                    };
+                    /** @description The version you read; 0 while the defaults apply */
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ageGroups: {
+                            children: {
+                                children: unknown[];
+                                id: string;
+                                label: string;
+                                maxAge: number | null;
+                                minAge: number;
+                            }[];
+                            id: string;
+                            label: string;
+                            maxAge: number | null;
+                            minAge: number;
+                        }[];
+                        groupings: {
+                            groupClassifications: string[];
+                            leadershipKinds: ("POSITION" | "FUNCTION")[];
+                            structureClassifications: string[];
+                        };
+                        isDefault: boolean;
+                        /** Format: date-time */
+                        updatedAt: string | null;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MembershipInsightsController_trend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        generatedAt: string;
+                        points: {
+                            active: number;
+                            ended: number;
+                            joined: number;
+                            /** @description `YYYY-MM` */
+                            month: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
     MembershipsController_list: {
         parameters: {
             query: {
@@ -4449,6 +15076,7025 @@ export interface operations {
             };
         };
     };
+    MembershipsController_bulkApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    membershipIds: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        done: number;
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            membership: {
+                                /** Format: date-time */
+                                approvedAt: string | null;
+                                /** Format: date-time */
+                                endedAt: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** @description Set on approval; provisional format (DISC-MEM-06) */
+                                memberCode: string | null;
+                                /** Format: uuid */
+                                personId: string;
+                                /**
+                                 * Format: date-time
+                                 * @description When it was registered
+                                 */
+                                startedAt: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "ACTIVE" | "INACTIVE";
+                            } | null;
+                            /** @description `DONE`, or the code that refused this item (`MEMBERSHIP_NOT_FOUND`, `MEMBERSHIP_NOT_PENDING`, `MEMBERSHIP_ALREADY_OPEN`, `PERSON_NOT_FOUND`) */
+                            outcome: string;
+                        }[];
+                        refused: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MembershipsController_bulkRegister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    personIds: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        done: number;
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            membership: {
+                                /** Format: date-time */
+                                approvedAt: string | null;
+                                /** Format: date-time */
+                                endedAt: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** @description Set on approval; provisional format (DISC-MEM-06) */
+                                memberCode: string | null;
+                                /** Format: uuid */
+                                personId: string;
+                                /**
+                                 * Format: date-time
+                                 * @description When it was registered
+                                 */
+                                startedAt: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "ACTIVE" | "INACTIVE";
+                            } | null;
+                            /** @description `DONE`, or the code that refused this item (`MEMBERSHIP_NOT_FOUND`, `MEMBERSHIP_NOT_PENDING`, `MEMBERSHIP_ALREADY_OPEN`, `PERSON_NOT_FOUND`) */
+                            outcome: string;
+                        }[];
+                        refused: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AutomationsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            activatedAt: string | null;
+                            audience: {
+                                /** Format: uuid */
+                                achievementTypeId?: string;
+                                ageGroup?: string;
+                                /** @enum {string} */
+                                gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                                includeSubunits?: boolean;
+                                /**
+                                 * @default ANY
+                                 * @enum {string}
+                                 */
+                                membership: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                                registeredWithinDays?: number;
+                                roleTitle?: string;
+                                search?: string;
+                                /** Format: uuid */
+                                unitId?: string;
+                            };
+                            /** Format: uuid */
+                            id: string;
+                            ignoreQuiet: boolean;
+                            /** @enum {string} */
+                            mode: "AUTOMATIC" | "APPROVAL";
+                            name: string;
+                            prepareDays: number;
+                            senderName: string | null;
+                            senderReady: boolean;
+                            /** @description HH:MM, Ghana time */
+                            sendTime: string;
+                            /** @enum {string} */
+                            status: "ON" | "OFF" | "ARCHIVED";
+                            /** Format: uuid */
+                            templateId: string;
+                            templateName: string;
+                            trigger: {
+                                /** @enum {string} */
+                                kind: "BIRTHDAY";
+                                /**
+                                 * @description Days after the date; negative for before
+                                 * @default 0
+                                 */
+                                offsetDays: number;
+                            } | {
+                                /** @enum {string} */
+                                kind: "MEMBERSHIP_ANNIVERSARY";
+                                /**
+                                 * @description Days after the date; negative for before
+                                 * @default 0
+                                 */
+                                offsetDays: number;
+                            } | {
+                                /** Format: uuid */
+                                achievementTypeId: string;
+                                /** @enum {string} */
+                                kind: "MILESTONE";
+                                /**
+                                 * @description Days after the date; negative for before
+                                 * @default 0
+                                 */
+                                offsetDays: number;
+                                /** @enum {string} */
+                                repeat: "YEARLY" | "ONCE";
+                            } | {
+                                /** @enum {string} */
+                                kind: "PERSON_REGISTERED";
+                                /**
+                                 * @description Days after the date; negative for before
+                                 * @default 0
+                                 */
+                                offsetDays: number;
+                            } | {
+                                /** @enum {string} */
+                                kind: "MEMBERSHIP_APPROVED";
+                                /**
+                                 * @description Days after the date; negative for before
+                                 * @default 0
+                                 */
+                                offsetDays: number;
+                            } | {
+                                /** @enum {string} */
+                                kind: "FIRST_VISIT";
+                                /**
+                                 * @description Days after the date; negative for before
+                                 * @default 0
+                                 */
+                                offsetDays: number;
+                            } | {
+                                /** @enum {string} */
+                                kind: "DID_NOT_RETURN";
+                                /**
+                                 * @description Days after the date; negative for before
+                                 * @default 0
+                                 */
+                                offsetDays: number;
+                            } | {
+                                /** Format: date */
+                                date: string;
+                                /** @enum {string} */
+                                kind: "ON_DATE";
+                            } | {
+                                /** @enum {string} */
+                                kind: "WEEKLY";
+                                weekday: number;
+                            } | {
+                                day: number;
+                                /** @enum {string} */
+                                kind: "MONTHLY";
+                            } | {
+                                /** @enum {string} */
+                                kind: "MANUAL";
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AutomationsController_define: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    audience: {
+                        /** Format: uuid */
+                        achievementTypeId?: string;
+                        ageGroup?: string;
+                        /** @enum {string} */
+                        gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                        includeSubunits?: boolean;
+                        /**
+                         * @default ANY
+                         * @enum {string}
+                         */
+                        membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                        registeredWithinDays?: number;
+                        roleTitle?: string;
+                        search?: string;
+                        /** Format: uuid */
+                        unitId?: string;
+                    };
+                    /** @default false */
+                    ignoreQuiet?: boolean;
+                    /**
+                     * @default APPROVAL
+                     * @enum {string}
+                     */
+                    mode?: "AUTOMATIC" | "APPROVAL";
+                    name: string;
+                    /** @default 3 */
+                    prepareDays?: number;
+                    /** @default null */
+                    senderName?: string | null;
+                    /** @description HH:MM, Ghana time */
+                    sendTime: string;
+                    /** Format: uuid */
+                    templateId: string;
+                    trigger: {
+                        /** @enum {string} */
+                        kind: "BIRTHDAY";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "MEMBERSHIP_ANNIVERSARY";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** Format: uuid */
+                        achievementTypeId: string;
+                        /** @enum {string} */
+                        kind: "MILESTONE";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                        /** @enum {string} */
+                        repeat: "YEARLY" | "ONCE";
+                    } | {
+                        /** @enum {string} */
+                        kind: "PERSON_REGISTERED";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "MEMBERSHIP_APPROVED";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "FIRST_VISIT";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "DID_NOT_RETURN";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** Format: date */
+                        date: string;
+                        /** @enum {string} */
+                        kind: "ON_DATE";
+                    } | {
+                        /** @enum {string} */
+                        kind: "WEEKLY";
+                        weekday: number;
+                    } | {
+                        day: number;
+                        /** @enum {string} */
+                        kind: "MONTHLY";
+                    } | {
+                        /** @enum {string} */
+                        kind: "MANUAL";
+                    };
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        activatedAt: string | null;
+                        audience: {
+                            /** Format: uuid */
+                            achievementTypeId?: string;
+                            ageGroup?: string;
+                            /** @enum {string} */
+                            gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                            includeSubunits?: boolean;
+                            /**
+                             * @default ANY
+                             * @enum {string}
+                             */
+                            membership: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                            registeredWithinDays?: number;
+                            roleTitle?: string;
+                            search?: string;
+                            /** Format: uuid */
+                            unitId?: string;
+                        };
+                        /** Format: uuid */
+                        id: string;
+                        ignoreQuiet: boolean;
+                        /** @enum {string} */
+                        mode: "AUTOMATIC" | "APPROVAL";
+                        name: string;
+                        prepareDays: number;
+                        senderName: string | null;
+                        senderReady: boolean;
+                        /** @description HH:MM, Ghana time */
+                        sendTime: string;
+                        /** @enum {string} */
+                        status: "ON" | "OFF" | "ARCHIVED";
+                        /** Format: uuid */
+                        templateId: string;
+                        templateName: string;
+                        trigger: {
+                            /** @enum {string} */
+                            kind: "BIRTHDAY";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "MEMBERSHIP_ANNIVERSARY";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** Format: uuid */
+                            achievementTypeId: string;
+                            /** @enum {string} */
+                            kind: "MILESTONE";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                            /** @enum {string} */
+                            repeat: "YEARLY" | "ONCE";
+                        } | {
+                            /** @enum {string} */
+                            kind: "PERSON_REGISTERED";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "MEMBERSHIP_APPROVED";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "FIRST_VISIT";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "DID_NOT_RETURN";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "ON_DATE";
+                        } | {
+                            /** @enum {string} */
+                            kind: "WEEKLY";
+                            weekday: number;
+                        } | {
+                            day: number;
+                            /** @enum {string} */
+                            kind: "MONTHLY";
+                        } | {
+                            /** @enum {string} */
+                            kind: "MANUAL";
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AutomationsController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                automationId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    audience: {
+                        /** Format: uuid */
+                        achievementTypeId?: string;
+                        ageGroup?: string;
+                        /** @enum {string} */
+                        gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                        includeSubunits?: boolean;
+                        /**
+                         * @default ANY
+                         * @enum {string}
+                         */
+                        membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                        registeredWithinDays?: number;
+                        roleTitle?: string;
+                        search?: string;
+                        /** Format: uuid */
+                        unitId?: string;
+                    };
+                    /** @default false */
+                    ignoreQuiet?: boolean;
+                    /**
+                     * @default APPROVAL
+                     * @enum {string}
+                     */
+                    mode?: "AUTOMATIC" | "APPROVAL";
+                    name: string;
+                    /** @default 3 */
+                    prepareDays?: number;
+                    /** @default null */
+                    senderName?: string | null;
+                    /** @description HH:MM, Ghana time */
+                    sendTime: string;
+                    /** Format: uuid */
+                    templateId: string;
+                    trigger: {
+                        /** @enum {string} */
+                        kind: "BIRTHDAY";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "MEMBERSHIP_ANNIVERSARY";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** Format: uuid */
+                        achievementTypeId: string;
+                        /** @enum {string} */
+                        kind: "MILESTONE";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                        /** @enum {string} */
+                        repeat: "YEARLY" | "ONCE";
+                    } | {
+                        /** @enum {string} */
+                        kind: "PERSON_REGISTERED";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "MEMBERSHIP_APPROVED";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "FIRST_VISIT";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** @enum {string} */
+                        kind: "DID_NOT_RETURN";
+                        /**
+                         * @description Days after the date; negative for before
+                         * @default 0
+                         */
+                        offsetDays?: number;
+                    } | {
+                        /** Format: date */
+                        date: string;
+                        /** @enum {string} */
+                        kind: "ON_DATE";
+                    } | {
+                        /** @enum {string} */
+                        kind: "WEEKLY";
+                        weekday: number;
+                    } | {
+                        day: number;
+                        /** @enum {string} */
+                        kind: "MONTHLY";
+                    } | {
+                        /** @enum {string} */
+                        kind: "MANUAL";
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        activatedAt: string | null;
+                        audience: {
+                            /** Format: uuid */
+                            achievementTypeId?: string;
+                            ageGroup?: string;
+                            /** @enum {string} */
+                            gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                            includeSubunits?: boolean;
+                            /**
+                             * @default ANY
+                             * @enum {string}
+                             */
+                            membership: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                            registeredWithinDays?: number;
+                            roleTitle?: string;
+                            search?: string;
+                            /** Format: uuid */
+                            unitId?: string;
+                        };
+                        /** Format: uuid */
+                        id: string;
+                        ignoreQuiet: boolean;
+                        /** @enum {string} */
+                        mode: "AUTOMATIC" | "APPROVAL";
+                        name: string;
+                        prepareDays: number;
+                        senderName: string | null;
+                        senderReady: boolean;
+                        /** @description HH:MM, Ghana time */
+                        sendTime: string;
+                        /** @enum {string} */
+                        status: "ON" | "OFF" | "ARCHIVED";
+                        /** Format: uuid */
+                        templateId: string;
+                        templateName: string;
+                        trigger: {
+                            /** @enum {string} */
+                            kind: "BIRTHDAY";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "MEMBERSHIP_ANNIVERSARY";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** Format: uuid */
+                            achievementTypeId: string;
+                            /** @enum {string} */
+                            kind: "MILESTONE";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                            /** @enum {string} */
+                            repeat: "YEARLY" | "ONCE";
+                        } | {
+                            /** @enum {string} */
+                            kind: "PERSON_REGISTERED";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "MEMBERSHIP_APPROVED";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "FIRST_VISIT";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "DID_NOT_RETURN";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "ON_DATE";
+                        } | {
+                            /** @enum {string} */
+                            kind: "WEEKLY";
+                            weekday: number;
+                        } | {
+                            day: number;
+                            /** @enum {string} */
+                            kind: "MONTHLY";
+                        } | {
+                            /** @enum {string} */
+                            kind: "MANUAL";
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AutomationsController_runNow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                automationId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRecipients: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedBy: string | null;
+                        /** Format: uuid */
+                        automationId: string | null;
+                        body: string;
+                        counts: {
+                            CANCELLED: number;
+                            DELIVERED: number;
+                            FAILED: number;
+                            HELD: number;
+                            QUEUED: number;
+                            SENDING: number;
+                            SENT: number;
+                            SKIPPED: number;
+                            UNCONFIRMED: number;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        estimatedParts: number;
+                        exclusions: {
+                            [key: string]: number;
+                        };
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        /** Format: date-time */
+                        finishedAt: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "BULK" | "AUTOMATION" | "TEST";
+                        name: string;
+                        partsUsed: number;
+                        recipientCount: number;
+                        /** Format: date-time */
+                        scheduledAt: string;
+                        senderName: string;
+                        /** @enum {string} */
+                        status: "AWAITING_APPROVAL" | "QUEUED" | "COMPLETED" | "CANCELLED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AutomationsController_previewRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                automationId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        estimatedCost: number | null;
+                        excluded: number;
+                        excludedNames: {
+                            fullName: string;
+                            /** Format: uuid */
+                            personId: string;
+                            reason: string;
+                        }[];
+                        /** @description Left out, by reason: OPTED_OUT, DO_NOT_CONTACT, NO_CONSENT, NO_USABLE_NUMBER, NOT_A_CURRENT_MEMBER, UNDER_18, DUPLICATE_NUMBER, NOT_A_TEST_NUMBER */
+                        exclusions: {
+                            [key: string]: number;
+                        };
+                        needsApproval: boolean;
+                        overMonthlyLimit: boolean;
+                        parts: number;
+                        recipientNames: {
+                            fullName: string;
+                            /** Format: uuid */
+                            personId: string;
+                            phone: string;
+                        }[];
+                        recipients: number;
+                        sample: {
+                            length: number;
+                            parts: number;
+                            text: string;
+                        } | null;
+                        specialCharacters: string[];
+                        unicode: boolean;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AutomationsController_skip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                automationId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    occursOn: string;
+                    /** Format: uuid */
+                    personId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        skipped: boolean;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AutomationsController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                automationId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "ON" | "OFF" | "ARCHIVED";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        activatedAt: string | null;
+                        audience: {
+                            /** Format: uuid */
+                            achievementTypeId?: string;
+                            ageGroup?: string;
+                            /** @enum {string} */
+                            gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                            includeSubunits?: boolean;
+                            /**
+                             * @default ANY
+                             * @enum {string}
+                             */
+                            membership: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                            registeredWithinDays?: number;
+                            roleTitle?: string;
+                            search?: string;
+                            /** Format: uuid */
+                            unitId?: string;
+                        };
+                        /** Format: uuid */
+                        id: string;
+                        ignoreQuiet: boolean;
+                        /** @enum {string} */
+                        mode: "AUTOMATIC" | "APPROVAL";
+                        name: string;
+                        prepareDays: number;
+                        senderName: string | null;
+                        senderReady: boolean;
+                        /** @description HH:MM, Ghana time */
+                        sendTime: string;
+                        /** @enum {string} */
+                        status: "ON" | "OFF" | "ARCHIVED";
+                        /** Format: uuid */
+                        templateId: string;
+                        templateName: string;
+                        trigger: {
+                            /** @enum {string} */
+                            kind: "BIRTHDAY";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "MEMBERSHIP_ANNIVERSARY";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** Format: uuid */
+                            achievementTypeId: string;
+                            /** @enum {string} */
+                            kind: "MILESTONE";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                            /** @enum {string} */
+                            repeat: "YEARLY" | "ONCE";
+                        } | {
+                            /** @enum {string} */
+                            kind: "PERSON_REGISTERED";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "MEMBERSHIP_APPROVED";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "FIRST_VISIT";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "DID_NOT_RETURN";
+                            /**
+                             * @description Days after the date; negative for before
+                             * @default 0
+                             */
+                            offsetDays: number;
+                        } | {
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "ON_DATE";
+                        } | {
+                            /** @enum {string} */
+                            kind: "WEEKLY";
+                            weekday: number;
+                        } | {
+                            day: number;
+                            /** @enum {string} */
+                            kind: "MONTHLY";
+                        } | {
+                            /** @enum {string} */
+                            kind: "MANUAL";
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_recordConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    audience: {
+                        filters: {
+                            /** Format: uuid */
+                            achievementTypeId?: string;
+                            ageGroup?: string;
+                            /** @enum {string} */
+                            gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                            includeSubunits?: boolean;
+                            /**
+                             * @default ANY
+                             * @enum {string}
+                             */
+                            membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                            registeredWithinDays?: number;
+                            roleTitle?: string;
+                            search?: string;
+                            /** Format: uuid */
+                            unitId?: string;
+                        };
+                    } | {
+                        personIds: string[];
+                    };
+                    source: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        recorded: number;
+                        unchanged: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        accounts: {
+                            hasApiKey: boolean;
+                            /** Format: uuid */
+                            id: string;
+                            label: string;
+                            lastBalance: number | null;
+                            /** Format: date-time */
+                            lastCheckedAt: string | null;
+                            lastError: string | null;
+                            priority: number;
+                            /** @enum {string} */
+                            provider: "TEST" | "TXTCONNECT" | "MNOTIFY" | "ARKESEL";
+                            /** @description The key’s last four characters */
+                            secretHint: string | null;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "DISABLED" | "ARCHIVED";
+                        }[];
+                        /** @description False until the server has an encryption key */
+                        canStoreKeys: boolean;
+                        senderIds: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** Format: uuid */
+                            providerAccountId: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        supported: {
+                            /** @enum {string} */
+                            key: "TEST" | "TXTCONNECT" | "MNOTIFY" | "ARKESEL";
+                            label: string;
+                            managesSenderIds: boolean;
+                            needsApiKey: boolean;
+                            note: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_skipMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        skipped: boolean;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        accounts: {
+                            balance: number | null;
+                            /** Format: date-time */
+                            checkedAt: string | null;
+                            label: string;
+                            low: boolean;
+                            problem: string | null;
+                        }[];
+                        approvalThreshold: number | null;
+                        churchName: string;
+                        defaultSenderName: string | null;
+                        footer: string | null;
+                        month: {
+                            partLimit: number | null;
+                            partsUsed: number;
+                            partsWaiting: number;
+                        };
+                        practiceOnly: boolean;
+                        pricePerPart: number | null;
+                        /** @description HH:MM, Ghana time */
+                        quietEnd: string;
+                        /** @description HH:MM, Ghana time */
+                        quietStart: string;
+                        requireConsent: boolean;
+                        senderNames: string[];
+                        /** @description Whether this server sends queued messages */
+                        sendingEnabled: boolean;
+                        /** @description What is ready. The practice provider never counts as a provider, a sender ID or a test */
+                        setup: {
+                            /** @description People who agreed to messages */
+                            agreed: number;
+                            automation: boolean;
+                            provider: string | null;
+                            senderName: string | null;
+                            template: boolean;
+                            tested: boolean;
+                        };
+                        /** @description How many test numbers are listed */
+                        testNumbers: number;
+                        /** @description Messages leave only for the test numbers */
+                        testOnly: boolean;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    audience: {
+                        filters: {
+                            /** Format: uuid */
+                            achievementTypeId?: string;
+                            ageGroup?: string;
+                            /** @enum {string} */
+                            gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                            includeSubunits?: boolean;
+                            /**
+                             * @default ANY
+                             * @enum {string}
+                             */
+                            membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                            registeredWithinDays?: number;
+                            roleTitle?: string;
+                            search?: string;
+                            /** Format: uuid */
+                            unitId?: string;
+                        };
+                    } | {
+                        personIds: string[];
+                    };
+                    body: string;
+                    /** @default null */
+                    senderName?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        estimatedCost: number | null;
+                        excluded: number;
+                        excludedNames: {
+                            fullName: string;
+                            /** Format: uuid */
+                            personId: string;
+                            reason: string;
+                        }[];
+                        /** @description Left out, by reason: OPTED_OUT, DO_NOT_CONTACT, NO_CONSENT, NO_USABLE_NUMBER, NOT_A_CURRENT_MEMBER, UNDER_18, DUPLICATE_NUMBER, NOT_A_TEST_NUMBER */
+                        exclusions: {
+                            [key: string]: number;
+                        };
+                        needsApproval: boolean;
+                        overMonthlyLimit: boolean;
+                        parts: number;
+                        recipientNames: {
+                            fullName: string;
+                            /** Format: uuid */
+                            personId: string;
+                            phone: string;
+                        }[];
+                        recipients: number;
+                        sample: {
+                            length: number;
+                            parts: number;
+                            text: string;
+                        } | null;
+                        specialCharacters: string[];
+                        unicode: boolean;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_addAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Write-only. Stored encrypted and never returned */
+                    apiKey?: string;
+                    label: string;
+                    /**
+                     * @description 1 is tried first; the others are backups in order
+                     * @default 1
+                     */
+                    priority?: number;
+                    /** @enum {string} */
+                    provider: "TEST" | "TXTCONNECT" | "MNOTIFY" | "ARKESEL";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        hasApiKey: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        label: string;
+                        lastBalance: number | null;
+                        /** Format: date-time */
+                        lastCheckedAt: string | null;
+                        lastError: string | null;
+                        priority: number;
+                        /** @enum {string} */
+                        provider: "TEST" | "TXTCONNECT" | "MNOTIFY" | "ARKESEL";
+                        /** @description The key’s last four characters */
+                        secretHint: string | null;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "DISABLED" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_changeAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    apiKey?: string;
+                    label?: string;
+                    priority?: number;
+                    /** @enum {string} */
+                    status?: "ACTIVE" | "DISABLED" | "ARCHIVED";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        hasApiKey: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        label: string;
+                        lastBalance: number | null;
+                        /** Format: date-time */
+                        lastCheckedAt: string | null;
+                        lastError: string | null;
+                        priority: number;
+                        /** @enum {string} */
+                        provider: "TEST" | "TXTCONNECT" | "MNOTIFY" | "ARKESEL";
+                        /** @description The key’s last four characters */
+                        secretHint: string | null;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "DISABLED" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_checkAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        hasApiKey: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        label: string;
+                        lastBalance: number | null;
+                        /** Format: date-time */
+                        lastCheckedAt: string | null;
+                        lastError: string | null;
+                        priority: number;
+                        /** @enum {string} */
+                        provider: "TEST" | "TXTCONNECT" | "MNOTIFY" | "ARKESEL";
+                        /** @description The key’s last four characters */
+                        secretHint: string | null;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "DISABLED" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_runs: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                status?: "AWAITING_APPROVAL" | "QUEUED" | "COMPLETED" | "CANCELLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            approvedAt: string | null;
+                            approvedBy: string | null;
+                            /** Format: uuid */
+                            automationId: string | null;
+                            body: string;
+                            counts: {
+                                CANCELLED: number;
+                                DELIVERED: number;
+                                FAILED: number;
+                                HELD: number;
+                                QUEUED: number;
+                                SENDING: number;
+                                SENT: number;
+                                SKIPPED: number;
+                                UNCONFIRMED: number;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            createdBy: string | null;
+                            estimatedParts: number;
+                            exclusions: {
+                                [key: string]: number;
+                            };
+                            /** Format: date-time */
+                            expiresAt: string | null;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "BULK" | "AUTOMATION" | "TEST";
+                            name: string;
+                            partsUsed: number;
+                            recipientCount: number;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                            senderName: string;
+                            /** @enum {string} */
+                            status: "AWAITING_APPROVAL" | "QUEUED" | "COMPLETED" | "CANCELLED";
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    audience: {
+                        filters: {
+                            /** Format: uuid */
+                            achievementTypeId?: string;
+                            ageGroup?: string;
+                            /** @enum {string} */
+                            gender?: "FEMALE" | "MALE" | "UNKNOWN";
+                            includeSubunits?: boolean;
+                            /**
+                             * @default ANY
+                             * @enum {string}
+                             */
+                            membership?: "ANY" | "ACTIVE" | "PENDING" | "INACTIVE" | "NONE" | "NOT_MEMBER";
+                            registeredWithinDays?: number;
+                            roleTitle?: string;
+                            search?: string;
+                            /** Format: uuid */
+                            unitId?: string;
+                        };
+                    } | {
+                        personIds: string[];
+                    };
+                    body: string;
+                    /** @description The number of people the preview showed; nothing is sent if it changed */
+                    expectedRecipients: number;
+                    name: string;
+                    /**
+                     * Format: date-time
+                     * @default null
+                     */
+                    scheduledAt?: string | null;
+                    /** @default null */
+                    senderName?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedBy: string | null;
+                        /** Format: uuid */
+                        automationId: string | null;
+                        body: string;
+                        counts: {
+                            CANCELLED: number;
+                            DELIVERED: number;
+                            FAILED: number;
+                            HELD: number;
+                            QUEUED: number;
+                            SENDING: number;
+                            SENT: number;
+                            SKIPPED: number;
+                            UNCONFIRMED: number;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        estimatedParts: number;
+                        exclusions: {
+                            [key: string]: number;
+                        };
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        /** Format: date-time */
+                        finishedAt: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "BULK" | "AUTOMATION" | "TEST";
+                        name: string;
+                        partsUsed: number;
+                        recipientCount: number;
+                        /** Format: date-time */
+                        scheduledAt: string;
+                        senderName: string;
+                        /** @enum {string} */
+                        status: "AWAITING_APPROVAL" | "QUEUED" | "COMPLETED" | "CANCELLED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedBy: string | null;
+                        /** Format: uuid */
+                        automationId: string | null;
+                        body: string;
+                        counts: {
+                            CANCELLED: number;
+                            DELIVERED: number;
+                            FAILED: number;
+                            HELD: number;
+                            QUEUED: number;
+                            SENDING: number;
+                            SENT: number;
+                            SKIPPED: number;
+                            UNCONFIRMED: number;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        estimatedParts: number;
+                        exclusions: {
+                            [key: string]: number;
+                        };
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        /** Format: date-time */
+                        finishedAt: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "BULK" | "AUTOMATION" | "TEST";
+                        name: string;
+                        partsUsed: number;
+                        recipientCount: number;
+                        /** Format: date-time */
+                        scheduledAt: string;
+                        senderName: string;
+                        /** @enum {string} */
+                        status: "AWAITING_APPROVAL" | "QUEUED" | "COMPLETED" | "CANCELLED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedBy: string | null;
+                        /** Format: uuid */
+                        automationId: string | null;
+                        body: string;
+                        counts: {
+                            CANCELLED: number;
+                            DELIVERED: number;
+                            FAILED: number;
+                            HELD: number;
+                            QUEUED: number;
+                            SENDING: number;
+                            SENT: number;
+                            SKIPPED: number;
+                            UNCONFIRMED: number;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        estimatedParts: number;
+                        exclusions: {
+                            [key: string]: number;
+                        };
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        /** Format: date-time */
+                        finishedAt: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "BULK" | "AUTOMATION" | "TEST";
+                        name: string;
+                        partsUsed: number;
+                        recipientCount: number;
+                        /** Format: date-time */
+                        scheduledAt: string;
+                        senderName: string;
+                        /** @enum {string} */
+                        status: "AWAITING_APPROVAL" | "QUEUED" | "COMPLETED" | "CANCELLED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedBy: string | null;
+                        /** Format: uuid */
+                        automationId: string | null;
+                        body: string;
+                        counts: {
+                            CANCELLED: number;
+                            DELIVERED: number;
+                            FAILED: number;
+                            HELD: number;
+                            QUEUED: number;
+                            SENDING: number;
+                            SENT: number;
+                            SKIPPED: number;
+                            UNCONFIRMED: number;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        estimatedParts: number;
+                        exclusions: {
+                            [key: string]: number;
+                        };
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        /** Format: date-time */
+                        finishedAt: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "BULK" | "AUTOMATION" | "TEST";
+                        name: string;
+                        partsUsed: number;
+                        recipientCount: number;
+                        /** Format: date-time */
+                        scheduledAt: string;
+                        senderName: string;
+                        /** @enum {string} */
+                        status: "AWAITING_APPROVAL" | "QUEUED" | "COMPLETED" | "CANCELLED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_runMessages: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                status?: "HELD" | "QUEUED" | "SENDING" | "SENT" | "DELIVERED" | "FAILED" | "UNCONFIRMED" | "CANCELLED" | "SKIPPED";
+            };
+            header?: never;
+            path: {
+                runId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            body: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            failureCode: string | null;
+                            /** @description The provider’s own reason */
+                            failureDetail: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            parts: number;
+                            /** Format: uuid */
+                            personId: string | null;
+                            personName: string | null;
+                            /** @description Partly hidden */
+                            phone: string;
+                            providerLabel: string | null;
+                            /** Format: uuid */
+                            runId: string | null;
+                            runName: string | null;
+                            /** Format: date-time */
+                            sentAt: string | null;
+                            /** @enum {string} */
+                            status: "HELD" | "QUEUED" | "SENDING" | "SENT" | "DELIVERED" | "FAILED" | "UNCONFIRMED" | "CANCELLED" | "SKIPPED";
+                            unitsCharged: number | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedBy: string | null;
+                        /** Format: uuid */
+                        automationId: string | null;
+                        body: string;
+                        counts: {
+                            CANCELLED: number;
+                            DELIVERED: number;
+                            FAILED: number;
+                            HELD: number;
+                            QUEUED: number;
+                            SENDING: number;
+                            SENT: number;
+                            SKIPPED: number;
+                            UNCONFIRMED: number;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdBy: string | null;
+                        estimatedParts: number;
+                        exclusions: {
+                            [key: string]: number;
+                        };
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        /** Format: date-time */
+                        finishedAt: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "BULK" | "AUTOMATION" | "TEST";
+                        name: string;
+                        partsUsed: number;
+                        recipientCount: number;
+                        /** Format: date-time */
+                        scheduledAt: string;
+                        senderName: string;
+                        /** @enum {string} */
+                        status: "AWAITING_APPROVAL" | "QUEUED" | "COMPLETED" | "CANCELLED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_addSender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** Format: uuid */
+                    providerAccountId: string;
+                    /**
+                     * @description Ask the provider to register the name, when its API can
+                     * @default null
+                     */
+                    register?: {
+                        purpose: string;
+                    } | null;
+                    /**
+                     * @description What the provider already decided, when it is not asked to register the name
+                     * @default PENDING
+                     * @enum {string}
+                     */
+                    status?: "PENDING" | "APPROVED" | "REJECTED";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        providerAccountId: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_setSenderStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                senderId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        providerAccountId: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_refreshSender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                senderId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        providerAccountId: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Messages to more people than this wait for someone else’s approval */
+                        approvalThreshold: number | null;
+                        defaultSenderName: string | null;
+                        footer: string | null;
+                        lowBalance: number | null;
+                        monthlyPartLimit: number | null;
+                        pricePerPart: number | null;
+                        /** @description HH:MM, Ghana time */
+                        quietEnd: string;
+                        /** @description HH:MM, Ghana time */
+                        quietStart: string;
+                        requireConsent: boolean;
+                        /** @description Returned in international form, e.g. 233241234567 */
+                        testNumbers: string[];
+                        /** @description While true, messages leave only for `testNumbers` */
+                        testOnly: boolean;
+                        /** @description The version being changed; 0 before the first save */
+                        version: number;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_saveSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Messages to more people than this wait for someone else’s approval */
+                    approvalThreshold: number | null;
+                    defaultSenderName: string | null;
+                    footer: string | null;
+                    lowBalance: number | null;
+                    monthlyPartLimit: number | null;
+                    pricePerPart: number | null;
+                    /** @description HH:MM, Ghana time */
+                    quietEnd: string;
+                    /** @description HH:MM, Ghana time */
+                    quietStart: string;
+                    requireConsent: boolean;
+                    /** @description Returned in international form, e.g. 233241234567 */
+                    testNumbers: string[];
+                    /** @description While true, messages leave only for `testNumbers` */
+                    testOnly: boolean;
+                    /** @description The version being changed; 0 before the first save */
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Messages to more people than this wait for someone else’s approval */
+                        approvalThreshold: number | null;
+                        defaultSenderName: string | null;
+                        footer: string | null;
+                        lowBalance: number | null;
+                        monthlyPartLimit: number | null;
+                        pricePerPart: number | null;
+                        /** @description HH:MM, Ghana time */
+                        quietEnd: string;
+                        /** @description HH:MM, Ghana time */
+                        quietStart: string;
+                        requireConsent: boolean;
+                        /** @description Returned in international form, e.g. 233241234567 */
+                        testNumbers: string[];
+                        /** @description While true, messages leave only for `testNumbers` */
+                        testOnly: boolean;
+                        /** @description The version being changed; 0 before the first save */
+                        version: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_templates: {
+        parameters: {
+            query?: {
+                includeArchived?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            body: string;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            purpose: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_defineTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description May contain {first_name}, {full_name}, {member_number} and {church_name} */
+                    body: string;
+                    name: string;
+                    /** @description Free grouping, e.g. Welcome, Birthday */
+                    purpose: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        body: string;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        purpose: string;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_changeTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description May contain {first_name}, {full_name}, {member_number} and {church_name} */
+                    body: string;
+                    name: string;
+                    /** @description Free grouping, e.g. Welcome, Birthday */
+                    purpose: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        body: string;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        purpose: string;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_archiveTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        body: string;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        purpose: string;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationsController_sendTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    providerAccountId: string;
+                    senderName: string;
+                    text: string;
+                    to: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        failureCode: string | null;
+                        /** @description The provider’s own reason */
+                        failureDetail: string | null;
+                        /** @enum {string} */
+                        outcome: "ACCEPTED" | "REFUSED" | "UNKNOWN";
+                        parts: number;
+                        /** Format: uuid */
+                        runId: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AutomationsController_upcoming: {
+        parameters: {
+            query?: {
+                automationId?: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dates: {
+                            /** Format: uuid */
+                            automationId: string;
+                            automationName: string;
+                            leftOut: number;
+                            recipients: number;
+                            /** Format: date */
+                            sendOn: string;
+                            /** @description HH:MM, Ghana time */
+                            sendTime: string;
+                        }[];
+                        /** Format: date */
+                        from: string;
+                        hiddenAutomations: number;
+                        people: {
+                            /** Format: uuid */
+                            automationId: string;
+                            automationName: string;
+                            fullName: string;
+                            /** Format: uuid */
+                            messageId: string | null;
+                            /** Format: date */
+                            occursOn: string;
+                            /** Format: uuid */
+                            personId: string;
+                            /** @enum {string|null} */
+                            reason: "OPTED_OUT" | "DO_NOT_CONTACT" | "NO_CONSENT" | "NO_USABLE_NUMBER" | "NOT_A_CURRENT_MEMBER" | "UNDER_18" | "DUPLICATE_NUMBER" | "NOT_A_TEST_NUMBER" | "TURNED_ON_LATE" | null;
+                            /** Format: date */
+                            sendOn: string;
+                            /** @description HH:MM, Ghana time */
+                            sendTime: string;
+                            /** @enum {string} */
+                            state: "PLANNED" | "LEFT_OUT" | "HELD" | "QUEUED" | "SENDING" | "SENT" | "DELIVERED" | "FAILED" | "UNCONFIRMED" | "CANCELLED" | "SKIPPED";
+                        }[];
+                        /** Format: date */
+                        to: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_usage: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balances: {
+                            balance: number | null;
+                            /** Format: date-time */
+                            checkedAt: string | null;
+                            label: string;
+                        }[];
+                        byAccount: {
+                            delivered: number;
+                            failed: number;
+                            label: string;
+                            parts: number;
+                            sent: number;
+                            unconfirmed: number;
+                        }[];
+                        byDay: {
+                            /** Format: date */
+                            date: string;
+                            delivered: number;
+                            failed: number;
+                            parts: number;
+                            sent: number;
+                            unconfirmed: number;
+                        }[];
+                        bySource: {
+                            delivered: number;
+                            failed: number;
+                            /** @enum {string} */
+                            kind: "BULK" | "AUTOMATION" | "TEST";
+                            name: string;
+                            parts: number;
+                            sent: number;
+                            unconfirmed: number;
+                        }[];
+                        cost: number | null;
+                        /** Format: date */
+                        from: string;
+                        monthlyPartLimit: number | null;
+                        partsThisMonth: number;
+                        pricePerPart: number | null;
+                        /** Format: date */
+                        to: string;
+                        totals: {
+                            delivered: number;
+                            failed: number;
+                            parts: number;
+                            sent: number;
+                            unconfirmed: number;
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_monthly: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        months: {
+                            failed: number;
+                            /** @description YYYY-MM */
+                            month: string;
+                            sent: number;
+                            unconfirmed: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
     SummaryController_get: {
         parameters: {
             query?: never;
@@ -5083,11 +22729,18 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
+                            alternatePhone: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            email: string | null;
+                            familyName: string | null;
                             fullName: string;
+                            /** @enum {string|null} */
+                            gender: "FEMALE" | "MALE" | null;
+                            givenName: string | null;
                             /** Format: uuid */
                             id: string;
+                            middleNames: string | null;
                             phone: string | null;
                             /** Format: date-time */
                             updatedAt: string;
@@ -5234,11 +22887,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        alternatePhone: string | null;
                         /** Format: date-time */
                         createdAt: string;
+                        email: string | null;
+                        familyName: string | null;
                         fullName: string;
+                        /** @enum {string|null} */
+                        gender: "FEMALE" | "MALE" | null;
+                        givenName: string | null;
                         /** Format: uuid */
                         id: string;
+                        middleNames: string | null;
                         phone: string | null;
                         /** Format: date-time */
                         updatedAt: string;
@@ -5376,11 +23036,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        alternatePhone: string | null;
                         /** Format: date-time */
                         createdAt: string;
+                        email: string | null;
+                        familyName: string | null;
                         fullName: string;
+                        /** @enum {string|null} */
+                        gender: "FEMALE" | "MALE" | null;
+                        givenName: string | null;
                         /** Format: uuid */
                         id: string;
+                        middleNames: string | null;
                         phone: string | null;
                         /** Format: date-time */
                         updatedAt: string;
@@ -5473,6 +23140,1342 @@ export interface operations {
             };
             /** @description Not found or not accessible */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    alternatePhone?: string | null;
+                    /** @example ama@example.com */
+                    email?: string | null;
+                    /** @example Mensah */
+                    familyName?: string | null;
+                    fullName?: string;
+                    /** @enum {string|null} */
+                    gender?: "FEMALE" | "MALE" | null;
+                    /** @example Ama */
+                    givenName?: string | null;
+                    /** @example Serwaa */
+                    middleNames?: string | null;
+                    phone?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        alternatePhone: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        email: string | null;
+                        familyName: string | null;
+                        fullName: string;
+                        /** @enum {string|null} */
+                        gender: "FEMALE" | "MALE" | null;
+                        givenName: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        middleNames: string | null;
+                        phone: string | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AchievementsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date */
+                            achievedOn: string;
+                            /** Format: uuid */
+                            achievementTypeId: string;
+                            category: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            note: string | null;
+                            /** Format: uuid */
+                            personId: string;
+                            /** Format: date-time */
+                            recordedAt: string;
+                            /** Format: date-time */
+                            revokedAt: string | null;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "REVOKED";
+                            typeName: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    AchievementsController_award: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    achievedOn: string;
+                    /** Format: uuid */
+                    achievementTypeId: string;
+                    /** @default null */
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        achievedOn: string;
+                        /** Format: uuid */
+                        achievementTypeId: string;
+                        category: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        note: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** Format: date-time */
+                        recordedAt: string;
+                        /** Format: date-time */
+                        revokedAt: string | null;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "REVOKED";
+                        typeName: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PersonAttendanceController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            eventId: string;
+                            /** Format: date */
+                            heldOn: string;
+                            title: string;
+                        }[];
+                        total: number;
+                        visit: {
+                            /** Format: uuid */
+                            eventId: string | null;
+                            eventTitle: string | null;
+                            /** Format: date */
+                            visitedOn: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_preference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        preference: {
+                            /** Format: date-time */
+                            recordedAt: string;
+                            source: string;
+                            /** @enum {string} */
+                            state: "CONSENTED" | "OPTED_OUT" | "DO_NOT_CONTACT";
+                        } | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    MessagingController_setPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description How the person said so, e.g. membership form */
+                    source: string;
+                    /** @enum {string} */
+                    state: "CONSENTED" | "OPTED_OUT" | "DO_NOT_CONTACT";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        preference: {
+                            /** Format: date-time */
+                            recordedAt: string;
+                            source: string;
+                            /** @enum {string} */
+                            state: "CONSENTED" | "OPTED_OUT" | "DO_NOT_CONTACT";
+                        } | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleController_details: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        birthPlace: string | null;
+                        /** Format: date */
+                        dateOfBirth: string | null;
+                        nationality: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleController_updateDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Kumasi */
+                    birthPlace?: string | null;
+                    /**
+                     * Format: date
+                     * @description Between 1900-01-01 and today
+                     * @example 1990-03-06
+                     */
+                    dateOfBirth?: string | null;
+                    /**
+                     * @description ISO 3166-1 alpha-2, upper case
+                     * @example GH
+                     */
+                    nationality?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        birthPlace: string | null;
+                        /** Format: date */
+                        dateOfBirth: string | null;
+                        nationality: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5833,6 +24836,169 @@ export interface operations {
             };
         };
     };
+    MessagingController_personMessages: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            body: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            failureCode: string | null;
+                            /** @description The provider’s own reason */
+                            failureDetail: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            parts: number;
+                            /** Format: uuid */
+                            personId: string | null;
+                            personName: string | null;
+                            /** @description Partly hidden */
+                            phone: string;
+                            providerLabel: string | null;
+                            /** Format: uuid */
+                            runId: string | null;
+                            runName: string | null;
+                            /** Format: date-time */
+                            sentAt: string | null;
+                            /** @enum {string} */
+                            status: "HELD" | "QUEUED" | "SENDING" | "SENT" | "DELIVERED" | "FAILED" | "UNCONFIRMED" | "CANCELLED" | "SKIPPED";
+                            unitsCharged: number | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
     ParticipationsController_forPerson: {
         parameters: {
             query?: never;
@@ -5958,6 +25124,2126 @@ export interface operations {
             };
             /** @description Not found or not accessible */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleController_residence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        digitalAddress: string | null;
+                        directions: string | null;
+                        district: {
+                            code: string;
+                            name: string;
+                        } | null;
+                        landmark: string | null;
+                        locality: {
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CITY" | "TOWN" | "SUBURB" | "QUARTER" | "NEIGHBOURHOOD" | "VILLAGE";
+                            name: string;
+                        } | null;
+                        localityText: string | null;
+                        mapHidden: boolean;
+                        /** Format: uuid */
+                        personId: string;
+                        point: {
+                            latitude: number;
+                            longitude: number;
+                            /** @enum {string} */
+                            source: "PIN";
+                        } | null;
+                        /** @enum {string} */
+                        precision: "EXACT" | "LOCALITY" | "DISTRICT" | "REGION" | "NONE";
+                        region: {
+                            code: string;
+                            name: string;
+                        } | null;
+                        streetAddress: string | null;
+                        /** Format: date-time */
+                        updatedAt: string | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleController_changeResidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description GhanaPost GPS address
+                     * @example GA-123-4567
+                     */
+                    digitalAddress?: string | null;
+                    directions?: string | null;
+                    /** @example GHA.004.003 */
+                    districtCode?: string | null;
+                    /** @example Behind the fuel station */
+                    landmark?: string | null;
+                    /** @example osm:node/4509337287 */
+                    localityId?: string | null;
+                    /** @description A locality missing from the list; not with `localityId` */
+                    localityText?: string | null;
+                    /** @description Keep the person off the member map (still counted in area totals) */
+                    mapHidden?: boolean;
+                    /**
+                     * @description The exact home, placed on the map (source PIN); `null` removes it. Outside Ghana is 422 `RESIDENCE_POINT_INVALID`. Changing the region, district or locality without a new point removes the old one.
+                     * @example {
+                     *       "latitude": 5.6843,
+                     *       "longitude": -0.1652
+                     *     }
+                     */
+                    point?: {
+                        latitude: number;
+                        longitude: number;
+                    } | null;
+                    /** @example GHA.004 */
+                    regionCode?: string | null;
+                    streetAddress?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        digitalAddress: string | null;
+                        directions: string | null;
+                        district: {
+                            code: string;
+                            name: string;
+                        } | null;
+                        landmark: string | null;
+                        locality: {
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CITY" | "TOWN" | "SUBURB" | "QUARTER" | "NEIGHBOURHOOD" | "VILLAGE";
+                            name: string;
+                        } | null;
+                        localityText: string | null;
+                        mapHidden: boolean;
+                        /** Format: uuid */
+                        personId: string;
+                        point: {
+                            latitude: number;
+                            longitude: number;
+                            /** @enum {string} */
+                            source: "PIN";
+                        } | null;
+                        /** @enum {string} */
+                        precision: "EXACT" | "LOCALITY" | "DISTRICT" | "REGION" | "NONE";
+                        region: {
+                            code: string;
+                            name: string;
+                        } | null;
+                        streetAddress: string | null;
+                        /** Format: date-time */
+                        updatedAt: string | null;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleImportsController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "text/csv": string;
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        columns: {
+                            ignored: string[];
+                            recognized: string[];
+                        };
+                        /** Format: date-time */
+                        committedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        discardedAt: string | null;
+                        fileName: string;
+                        /** Format: uuid */
+                        id: string;
+                        result: {
+                            created: number;
+                            personIds: string[];
+                            skipped: number;
+                        } | null;
+                        rows: {
+                            duplicates: {
+                                fullName: string;
+                                line: number | null;
+                                /** Format: uuid */
+                                personId: string | null;
+                                /** @enum {string} */
+                                reason: "PHONE" | "EMAIL" | "NAME";
+                            }[];
+                            errors: string[];
+                            line: number;
+                            values: {
+                                [key: string]: string;
+                            };
+                        }[];
+                        /** @enum {string} */
+                        status: "DRAFT" | "COMMITTED" | "DISCARDED";
+                        summary: {
+                            invalid: number;
+                            possibleDuplicates: number;
+                            rows: number;
+                            valid: number;
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Request body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleImportsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        columns: {
+                            ignored: string[];
+                            recognized: string[];
+                        };
+                        /** Format: date-time */
+                        committedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        discardedAt: string | null;
+                        fileName: string;
+                        /** Format: uuid */
+                        id: string;
+                        result: {
+                            created: number;
+                            personIds: string[];
+                            skipped: number;
+                        } | null;
+                        rows: {
+                            duplicates: {
+                                fullName: string;
+                                line: number | null;
+                                /** Format: uuid */
+                                personId: string | null;
+                                /** @enum {string} */
+                                reason: "PHONE" | "EMAIL" | "NAME";
+                            }[];
+                            errors: string[];
+                            line: number;
+                            values: {
+                                [key: string]: string;
+                            };
+                        }[];
+                        /** @enum {string} */
+                        status: "DRAFT" | "COMMITTED" | "DISCARDED";
+                        summary: {
+                            invalid: number;
+                            possibleDuplicates: number;
+                            rows: number;
+                            valid: number;
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleImportsController_commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description File lines not to create (possible duplicates you decided to leave out)
+                     * @default []
+                     */
+                    skipLines?: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        columns: {
+                            ignored: string[];
+                            recognized: string[];
+                        };
+                        /** Format: date-time */
+                        committedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        discardedAt: string | null;
+                        fileName: string;
+                        /** Format: uuid */
+                        id: string;
+                        result: {
+                            created: number;
+                            personIds: string[];
+                            skipped: number;
+                        } | null;
+                        rows: {
+                            duplicates: {
+                                fullName: string;
+                                line: number | null;
+                                /** Format: uuid */
+                                personId: string | null;
+                                /** @enum {string} */
+                                reason: "PHONE" | "EMAIL" | "NAME";
+                            }[];
+                            errors: string[];
+                            line: number;
+                            values: {
+                                [key: string]: string;
+                            };
+                        }[];
+                        /** @enum {string} */
+                        status: "DRAFT" | "COMMITTED" | "DISCARDED";
+                        summary: {
+                            invalid: number;
+                            possibleDuplicates: number;
+                            rows: number;
+                            valid: number;
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PeopleImportsController_discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        columns: {
+                            ignored: string[];
+                            recognized: string[];
+                        };
+                        /** Format: date-time */
+                        committedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        discardedAt: string | null;
+                        fileName: string;
+                        /** Format: uuid */
+                        id: string;
+                        result: {
+                            created: number;
+                            personIds: string[];
+                            skipped: number;
+                        } | null;
+                        rows: {
+                            duplicates: {
+                                fullName: string;
+                                line: number | null;
+                                /** Format: uuid */
+                                personId: string | null;
+                                /** @enum {string} */
+                                reason: "PHONE" | "EMAIL" | "NAME";
+                            }[];
+                            errors: string[];
+                            line: number;
+                            values: {
+                                [key: string]: string;
+                            };
+                        }[];
+                        /** @enum {string} */
+                        status: "DRAFT" | "COMMITTED" | "DISCARDED";
+                        summary: {
+                            invalid: number;
+                            possibleDuplicates: number;
+                            rows: number;
+                            valid: number;
+                        };
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PlacesController_districts: {
+        parameters: {
+            query?: {
+                regionCode?: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            code: string;
+                            name: string;
+                            regionCode: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PlacesController_localities: {
+        parameters: {
+            query: {
+                districtCode?: unknown;
+                limit?: number;
+                regionCode?: unknown;
+                search: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            districtCode: string;
+                            districtName: string;
+                            /** @example osm:node/4509337287 */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CITY" | "TOWN" | "SUBURB" | "QUARTER" | "NEIGHBOURHOOD" | "VILLAGE";
+                            name: string;
+                            regionCode: string;
+                            regionName: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    PlacesController_regions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            code: string;
+                            name: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    ReportsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            available: boolean;
+                            /** @enum {string} */
+                            category: "MEMBERSHIP" | "PEOPLE" | "LEADERSHIP" | "CELEBRATIONS" | "MOVEMENT" | "ATTENDANCE";
+                            columns: {
+                                key: string;
+                                /** @enum {string} */
+                                kind: "text" | "number" | "date" | "dayMonth";
+                                label: string;
+                            }[];
+                            description: string;
+                            key: string;
+                            params: ("period" | "month" | "unit" | "role" | "achievementType" | "eventType")[];
+                            requires: string[];
+                            title: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    ReportsController_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        generatedAt: string;
+                        params: {
+                            achievementTypeId?: string;
+                            eventTypeId?: string;
+                            from?: string;
+                            month?: number;
+                            roleTitle?: string;
+                            to?: string;
+                            unitId?: string;
+                        };
+                        report: {
+                            /** @enum {string} */
+                            category: "MEMBERSHIP" | "PEOPLE" | "LEADERSHIP" | "CELEBRATIONS" | "MOVEMENT" | "ATTENDANCE";
+                            columns: {
+                                key: string;
+                                /** @enum {string} */
+                                kind: "text" | "number" | "date" | "dayMonth";
+                                label: string;
+                            }[];
+                            description: string;
+                            key: string;
+                            params: ("period" | "month" | "unit" | "role" | "achievementType" | "eventType")[];
+                            requires: string[];
+                            title: string;
+                        };
+                        rows: {
+                            [key: string]: string | number | (null);
+                        }[];
+                        /** @description More than 5,000 rows matched */
+                        truncated: boolean;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    ReportsController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    achievementTypeId?: string;
+                    /** Format: uuid */
+                    eventTypeId?: string;
+                    /** Format: date */
+                    from?: string;
+                    month?: number;
+                    roleTitle?: string;
+                    /** Format: date */
+                    to?: string;
+                    /** Format: uuid */
+                    unitId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description CSV file (UTF-8 with BOM, CRLF line ends), offered as a download. `X-Row-Count` gives the rows written. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    ReportsController_exportDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    achievementTypeId?: string;
+                    /** Format: uuid */
+                    eventTypeId?: string;
+                    /** Format: date */
+                    from?: string;
+                    month?: number;
+                    roleTitle?: string;
+                    /** Format: date */
+                    to?: string;
+                    /** Format: uuid */
+                    unitId?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        category: "MEMBERSHIP" | "PEOPLE" | "LEADERSHIP" | "CELEBRATIONS" | "MOVEMENT" | "ATTENDANCE";
+                        columns: {
+                            key: string;
+                            /** @enum {string} */
+                            kind: "text" | "number" | "date" | "dayMonth";
+                            label: string;
+                        }[];
+                        description: string;
+                        /** Format: date-time */
+                        generatedAt: string;
+                        names: {
+                            achievementType: string | null;
+                            eventType: string | null;
+                            unit: string | null;
+                        };
+                        params: {
+                            achievementTypeId?: string;
+                            eventTypeId?: string;
+                            from?: string;
+                            month?: number;
+                            roleTitle?: string;
+                            to?: string;
+                            unitId?: string;
+                        };
+                        rows: {
+                            [key: string]: string | number | (null);
+                        }[];
+                        /** @description The report key, or `directory` */
+                        source: string;
+                        title: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6936,6 +28222,1810 @@ export interface operations {
             };
             /** @description Breaks a business rule */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_listTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            description: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            mode: "MOVE" | "ADD";
+                            name: string;
+                            requiresApproval: boolean;
+                            sourceClassifications: string[];
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED";
+                            targetClassifications: string[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_defineType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    description?: string | null;
+                    /**
+                     * @description MOVE: leave the source unit and join the target. ADD: join the target and stay in the source
+                     * @enum {string}
+                     */
+                    mode: "MOVE" | "ADD";
+                    name: string;
+                    /** @default true */
+                    requiresApproval?: boolean;
+                    /**
+                     * @description Unit classifications a person can be transferred from; empty = any
+                     * @default []
+                     */
+                    sourceClassifications?: string[];
+                    /**
+                     * @description Unit classifications a person can be transferred to; empty = any
+                     * @default []
+                     */
+                    targetClassifications?: string[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        mode: "MOVE" | "ADD";
+                        name: string;
+                        requiresApproval: boolean;
+                        sourceClassifications: string[];
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                        targetClassifications: string[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_changeType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferTypeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    description?: string | null;
+                    /**
+                     * @description MOVE: leave the source unit and join the target. ADD: join the target and stay in the source
+                     * @enum {string}
+                     */
+                    mode: "MOVE" | "ADD";
+                    name: string;
+                    /** @default true */
+                    requiresApproval?: boolean;
+                    /**
+                     * @description Unit classifications a person can be transferred from; empty = any
+                     * @default []
+                     */
+                    sourceClassifications?: string[];
+                    /**
+                     * @description Unit classifications a person can be transferred to; empty = any
+                     * @default []
+                     */
+                    targetClassifications?: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        mode: "MOVE" | "ADD";
+                        name: string;
+                        requiresApproval: boolean;
+                        sourceClassifications: string[];
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                        targetClassifications: string[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_archiveType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferTypeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        mode: "MOVE" | "ADD";
+                        name: string;
+                        requiresApproval: boolean;
+                        sourceClassifications: string[];
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED";
+                        targetClassifications: string[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            decidedAt: string | null;
+                            decisionNote: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            mode: "MOVE" | "ADD";
+                            note: string | null;
+                            /** Format: uuid */
+                            personId: string;
+                            /** @description Null without `person.read` */
+                            personName: string | null;
+                            /** Format: date-time */
+                            requestedAt: string;
+                            /** Format: uuid */
+                            sourceParticipationId: string | null;
+                            /** Format: uuid */
+                            sourceUnitId: string | null;
+                            sourceUnitName: string | null;
+                            /** @enum {string} */
+                            status: "REQUESTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+                            /** Format: uuid */
+                            targetParticipationId: string | null;
+                            /** Format: uuid */
+                            targetUnitId: string;
+                            targetUnitName: string;
+                            /** Format: uuid */
+                            transferTypeId: string;
+                            typeName: string;
+                        }[];
+                        nextCursor: string | null;
+                        /** @description Requests awaiting a decision */
+                        open: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note?: string | null;
+                    /** Format: uuid */
+                    personId: string;
+                    /**
+                     * Format: uuid
+                     * @description The participation the person leaves; required for MOVE types
+                     */
+                    sourceParticipationId?: string | null;
+                    /** Format: uuid */
+                    targetUnitId: string;
+                    /** Format: uuid */
+                    transferTypeId: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        decidedAt: string | null;
+                        decisionNote: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        mode: "MOVE" | "ADD";
+                        note: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** @description Null without `person.read` */
+                        personName: string | null;
+                        /** Format: date-time */
+                        requestedAt: string;
+                        /** Format: uuid */
+                        sourceParticipationId: string | null;
+                        /** Format: uuid */
+                        sourceUnitId: string | null;
+                        sourceUnitName: string | null;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+                        /** Format: uuid */
+                        targetParticipationId: string | null;
+                        /** Format: uuid */
+                        targetUnitId: string;
+                        targetUnitName: string;
+                        /** Format: uuid */
+                        transferTypeId: string;
+                        typeName: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        decidedAt: string | null;
+                        decisionNote: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        mode: "MOVE" | "ADD";
+                        note: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** @description Null without `person.read` */
+                        personName: string | null;
+                        /** Format: date-time */
+                        requestedAt: string;
+                        /** Format: uuid */
+                        sourceParticipationId: string | null;
+                        /** Format: uuid */
+                        sourceUnitId: string | null;
+                        sourceUnitName: string | null;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+                        /** Format: uuid */
+                        targetParticipationId: string | null;
+                        /** Format: uuid */
+                        targetUnitId: string;
+                        targetUnitName: string;
+                        /** Format: uuid */
+                        transferTypeId: string;
+                        typeName: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        decidedAt: string | null;
+                        decisionNote: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        mode: "MOVE" | "ADD";
+                        note: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** @description Null without `person.read` */
+                        personName: string | null;
+                        /** Format: date-time */
+                        requestedAt: string;
+                        /** Format: uuid */
+                        sourceParticipationId: string | null;
+                        /** Format: uuid */
+                        sourceUnitId: string | null;
+                        sourceUnitName: string | null;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+                        /** Format: uuid */
+                        targetParticipationId: string | null;
+                        /** Format: uuid */
+                        targetUnitId: string;
+                        targetUnitName: string;
+                        /** Format: uuid */
+                        transferTypeId: string;
+                        typeName: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        decidedAt: string | null;
+                        decisionNote: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        mode: "MOVE" | "ADD";
+                        note: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** @description Null without `person.read` */
+                        personName: string | null;
+                        /** Format: date-time */
+                        requestedAt: string;
+                        /** Format: uuid */
+                        sourceParticipationId: string | null;
+                        /** Format: uuid */
+                        sourceUnitId: string | null;
+                        sourceUnitName: string | null;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+                        /** Format: uuid */
+                        targetParticipationId: string | null;
+                        /** Format: uuid */
+                        targetUnitId: string;
+                        targetUnitName: string;
+                        /** Format: uuid */
+                        transferTypeId: string;
+                        typeName: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    TransfersController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        decidedAt: string | null;
+                        decisionNote: string | null;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        mode: "MOVE" | "ADD";
+                        note: string | null;
+                        /** Format: uuid */
+                        personId: string;
+                        /** @description Null without `person.read` */
+                        personName: string | null;
+                        /** Format: date-time */
+                        requestedAt: string;
+                        /** Format: uuid */
+                        sourceParticipationId: string | null;
+                        /** Format: uuid */
+                        sourceUnitId: string | null;
+                        sourceUnitName: string | null;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+                        /** Format: uuid */
+                        targetParticipationId: string | null;
+                        /** Format: uuid */
+                        targetUnitId: string;
+                        targetUnitName: string;
+                        /** Format: uuid */
+                        transferTypeId: string;
+                        typeName: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8681,6 +31771,486 @@ export interface operations {
             };
             /** @description Breaks a business rule */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    VisitorsController_list: {
+        parameters: {
+            query: {
+                eventId?: string;
+                from: string;
+                limit?: number;
+                offset?: number;
+                search?: string;
+                stage?: "NEW" | "RETURNED" | "JOINED";
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            eventId: string | null;
+                            eventTitle: string | null;
+                            followUp: {
+                                assignedTo: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "OPEN" | "CLOSED";
+                            } | null;
+                            interest: string | null;
+                            invitedBy: string | null;
+                            name: string;
+                            /** Format: uuid */
+                            personId: string;
+                            phone: string | null;
+                            source: string | null;
+                            /** @enum {string} */
+                            stage: "NEW" | "RETURNED" | "JOINED";
+                            timesBack: number;
+                            /** Format: date */
+                            visitedOn: string;
+                        }[];
+                        stages: {
+                            JOINED: number;
+                            NEW: number;
+                            RETURNED: number;
+                        };
+                        total: number;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    VisitorsController_capture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default false */
+                    agreedToMessages?: boolean;
+                    /** @default false */
+                    differentPerson?: boolean;
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    eventId?: string | null;
+                    fullName: string;
+                    /** @default null */
+                    interest?: string | null;
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    invitedByPersonId?: string | null;
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    personId?: string | null;
+                    /** @default null */
+                    phone?: string | null;
+                    /** @default null */
+                    source?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        firstVisit: boolean;
+                        followUp: boolean;
+                        /** Format: uuid */
+                        personId: string;
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Not found or not accessible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Conflicts with current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Breaks a business rule */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+        };
+    };
+    VisitorsController_match: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    phone: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            hint: string;
+                            /** Format: uuid */
+                            personId: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Malformed or invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /**
+                         * @description Stable machine-readable error code
+                         * @example UNAUTHENTICATED
+                         */
+                        code: string;
+                        /** @description Echoes the X-Request-Id response header */
+                        correlationId?: string;
+                        /** @example Unauthorized */
+                        detail: string;
+                        errors?: string[];
+                        /** @example /api/v1/auth/session */
+                        instance?: string;
+                        /** @example 401 */
+                        status: number;
+                        /** @example Unauthorized */
+                        title: string;
+                        /** @example about:blank */
+                        type: string;
+                    };
+                };
+            };
+            /** @description Authenticated but not permitted */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
