@@ -48,6 +48,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-viz-a: var(--viz-a);
+  --color-viz-b: var(--viz-b);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -94,6 +96,11 @@
   --chart-3: #9333ea;
   --chart-4: #b45309;
   --chart-5: #be185d;
+
+  /* Membership charts: two-series pair validated with the dataviz validator
+     (lightness band, chroma floor, CVD separation, contrast) on #ffffff. */
+  --viz-a: #2563eb;
+  --viz-b: #b45309;
 }
 
 .dark {
@@ -114,6 +121,10 @@
   --chart-3: #d8b4fe;
   --chart-4: #fcd34d;
   --chart-5: #f9a8d4;
+
+  /* Dark steps validated on the dark card #15232e (chart-1/4 fail the band there). */
+  --viz-a: #3b82f6;
+  --viz-b: #d97706;
 }
 
 /* Font presets are code-owned; the tenant registry picks one (data-font). */
