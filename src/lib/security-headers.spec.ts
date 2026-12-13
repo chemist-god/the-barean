@@ -5,6 +5,7 @@ import {
   contentSecurityPolicy,
   protectedTenantPath,
 } from "./security-headers";
+import { showsMap } from "./map-tiles";
 
 describe("contentSecurityPolicy", () => {
   it("is strict in production", () => {
@@ -28,6 +29,28 @@ describe("contentSecurityPolicy", () => {
     expect(contentSecurityPolicy("n", true)).not.toContain("upgrade-insecure-requests");
     expect(contentSecurityPolicy("n", true)).toContain("connect-src 'self'");
     expect(contentSecurityPolicy("n", true)).not.toContain("localhost:8400");
+  });
+});
+
+describe("map pages", () => {
+  it("allow the tile origin in connect-src only, and only when asked", () => {
+    const map = contentSecurityPolicy("n", false, true);
+    expect(map).toContain("connect-src 'self' https://tiles.openfreemap.org;");
+    expect(map).toContain("img-src 'self' data: blob:;");
+    expect(map).toContain("worker-src 'self' blob:");
+    expect(map.match(/openfreemap/g)).toHaveLength(1);
+    expect(contentSecurityPolicy("n", false)).not.toContain("openfreemap");
+  });
+
+  it("are workspace pages (client navigation keeps the first page's CSP), never sign-in or public pages", () => {
+    expect(showsMap("/o/grace/membership/directory/map")).toBe(true);
+    expect(showsMap("/o/grace/membership/directory")).toBe(true);
+    expect(showsMap("/o/grace/people/0b6c4a2e-1f3d-4c5e-9a7b-2d8e6f0a1b3c/details")).toBe(true);
+    expect(showsMap("/o/grace/login")).toBe(false);
+    expect(showsMap("/o/grace/login/reset")).toBe(false);
+    expect(showsMap("/o/grace")).toBe(false);
+    expect(showsMap("/platform/organizations")).toBe(false);
+    expect(showsMap("/")).toBe(false);
   });
 });
 
