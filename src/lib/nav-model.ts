@@ -6,7 +6,7 @@
 
 export type GrantLike = { action: string; unitId: string | null };
 
-export type WorkspaceKey = "operations" | "administration";
+export type WorkspaceKey = "operations" | "membership" | "events" | "messaging" | "administration";
 
 export type NavIcon =
   | "home"
@@ -16,7 +16,23 @@ export type NavIcon =
   | "overview"
   | "access"
   | "roles"
-  | "audit";
+  | "audit"
+  | "directory"
+  | "approvals"
+  | "transfers"
+  | "reports"
+  | "settings"
+  | "follow-ups"
+  | "compose"
+  | "automations"
+  | "templates"
+  | "history"
+  | "usage"
+  | "integrations"
+  | "calendar"
+  | "visitors"
+  | "new-visitor"
+  | "absences";
 
 export type NavItem = {
   key: string;
@@ -26,8 +42,12 @@ export type NavItem = {
   icon: NavIcon;
   /** Shown when the caller holds ANY of these organization-wide. Empty = everyone. */
   anyOf: readonly string[];
+  /** Also shown to someone who holds one of them for a unit only. */
+  orUnit?: boolean;
   /** Screen exists but waits for a Stage B endpoint. */
   pending?: boolean;
+  /** Other path prefixes that belong to this item (the person profile belongs to the directory). */
+  alsoMatches?: readonly string[];
 };
 
 export type NavGroup = { label: string; items: NavItem[] };
@@ -35,11 +55,30 @@ export type NavGroup = { label: string; items: NavItem[] };
 export type Workspace = {
   key: WorkspaceKey;
   label: string;
-  icon: "operations" | "administration";
+  icon: WorkspaceKey;
   groups: NavGroup[];
 };
 
 export const ADMINISTRATION_ACTIONS = ["access.read", "access.grant", "audit.read"] as const;
+
+export const MEMBERSHIP_INSIGHT_ACTIONS = ["membership_insight.read"] as const;
+
+/** Who may open Membership settings: the age groups, groupings, transfer and achievement types. */
+export const MEMBERSHIP_SETTING_ACTIONS = [
+  "membership_setting.update",
+  "transfer_type.define",
+  "achievement_type.define",
+] as const;
+
+/** Who may open the messaging overview: anyone who reads, writes or sets up messages. */
+export const MESSAGING_ACTIONS = [
+  "message.read",
+  "message.send",
+  "message_automation.define",
+  "message_template.define",
+] as const;
+
+export const INTEGRATION_ACTIONS = ["provider_account.manage", "messaging_setting.update"] as const;
 
 const catalogue: readonly Workspace[] = [
   {
@@ -51,15 +90,123 @@ const catalogue: readonly Workspace[] = [
         label: "Operations",
         items: [
           { key: "home", label: "Home", path: "", icon: "home", anyOf: [] },
-          { key: "people", label: "People", path: "/people", icon: "people", anyOf: ["person.read"] },
+          { key: "units", label: "Units", path: "/units", icon: "units", anyOf: ["unit.read"] },
+        ],
+      },
+    ],
+  },
+  {
+    key: "membership",
+    label: "Membership",
+    icon: "membership",
+    groups: [
+      {
+        label: "Membership",
+        items: [
           {
-            key: "memberships",
-            label: "Memberships",
-            path: "/memberships",
-            icon: "membership",
+            key: "membership-overview",
+            label: "Overview",
+            path: "/membership",
+            icon: "overview",
+            anyOf: MEMBERSHIP_INSIGHT_ACTIONS,
+          },
+          {
+            key: "directory",
+            label: "Directory",
+            path: "/membership/directory",
+            icon: "directory",
+            anyOf: ["person.read"],
+            alsoMatches: ["/people"],
+          },
+          {
+            key: "approvals",
+            label: "Approvals",
+            path: "/membership/approvals",
+            icon: "approvals",
             anyOf: ["membership.read"],
           },
-          { key: "units", label: "Units", path: "/units", icon: "units", anyOf: ["unit.read"] },
+          {
+            key: "transfers",
+            label: "Transfers",
+            path: "/membership/transfers",
+            icon: "transfers",
+            anyOf: ["transfer.read"],
+          },
+          {
+            key: "follow-ups",
+            label: "Follow-ups",
+            path: "/membership/follow-ups",
+            icon: "follow-ups",
+            anyOf: ["follow_up.read"],
+          },
+          {
+            key: "reports",
+            label: "Reports",
+            path: "/membership/reports",
+            icon: "reports",
+            anyOf: ["membership_insight.read", "membership.read", "transfer.read", "achievement.read"],
+          },
+          {
+            key: "membership-settings",
+            label: "Settings",
+            path: "/membership/settings",
+            icon: "settings",
+            anyOf: MEMBERSHIP_SETTING_ACTIONS,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    key: "events",
+    label: "Events",
+    icon: "events",
+    groups: [
+      {
+        label: "Events",
+        items: [
+          { key: "calendar", label: "Calendar", path: "/events", icon: "calendar", anyOf: ["event.read"], orUnit: true },
+          { key: "visitors", label: "Visitors", path: "/events/visitors", icon: "visitors", anyOf: ["visitor.read"] },
+          { key: "new-visitor", label: "New visitor", path: "/events/visitors/new", icon: "new-visitor", anyOf: ["visitor.capture"] },
+          { key: "absences", label: "Absences", path: "/events/absences", icon: "absences", anyOf: ["follow_up.read"] },
+          { key: "event-reports", label: "Reports", path: "/events/reports", icon: "reports", anyOf: ["event.manage", "visitor.read"] },
+          { key: "event-settings", label: "Settings", path: "/events/settings", icon: "settings", anyOf: ["event_setting.update"] },
+        ],
+      },
+    ],
+  },
+  {
+    key: "messaging",
+    label: "Messaging",
+    icon: "messaging",
+    groups: [
+      {
+        label: "Messaging",
+        items: [
+          { key: "messaging-overview", label: "Overview", path: "/messaging", icon: "overview", anyOf: MESSAGING_ACTIONS },
+          { key: "compose", label: "New message", path: "/messaging/new", icon: "compose", anyOf: ["message.send"] },
+          {
+            key: "automations",
+            label: "Automations",
+            path: "/messaging/automations",
+            icon: "automations",
+            anyOf: ["message.read", "message_automation.define", "message.send"],
+          },
+          {
+            key: "templates",
+            label: "Templates",
+            path: "/messaging/templates",
+            icon: "templates",
+            anyOf: ["message.send", "message_template.define", "message_automation.define"],
+          },
+          {
+            key: "message-history",
+            label: "History",
+            path: "/messaging/history",
+            icon: "history",
+            anyOf: ["message.read", "message.approve"],
+          },
+          { key: "message-usage", label: "Usage", path: "/messaging/usage", icon: "usage", anyOf: ["message_usage.read"] },
         ],
       },
     ],
@@ -94,6 +241,13 @@ const catalogue: readonly Workspace[] = [
             anyOf: ["access.read"],
           },
           {
+            key: "integrations",
+            label: "Integrations",
+            path: "/admin/integrations",
+            icon: "integrations",
+            anyOf: INTEGRATION_ACTIONS,
+          },
+          {
             key: "audit",
             label: "Audit log",
             path: "/admin/audit",
@@ -122,8 +276,14 @@ export function holdsForUnit(
   );
 }
 
+/** Organization-wide or for at least one unit. Presentation only. */
+export function holdsAnywhere(grants: readonly GrantLike[], action: string): boolean {
+  return grants.some((grant) => grant.action === action);
+}
+
 function visible(item: NavItem, grants: readonly GrantLike[]): boolean {
-  return item.anyOf.length === 0 || item.anyOf.some((action) => holdsOrganizationWide(grants, action));
+  const holds = item.orUnit ? holdsAnywhere : holdsOrganizationWide;
+  return item.anyOf.length === 0 || item.anyOf.some((action) => holds(grants, action));
 }
 
 /** Workspaces and items the caller may see. A workspace with no items is dropped. */
@@ -135,35 +295,41 @@ export function navigationFor(grants: readonly GrantLike[]): Workspace[] {
         .map((group) => ({ ...group, items: group.items.filter((item) => visible(item, grants)) }))
         .filter((group) => group.items.length > 0),
     }))
-    .filter((workspace) => {
-      if (workspace.groups.length === 0) return false;
-      if (workspace.key === "administration") {
-        return ADMINISTRATION_ACTIONS.some((action) => holdsOrganizationWide(grants, action));
-      }
-      return true;
-    });
+    .filter((workspace) => workspace.groups.length > 0);
 }
 
 /** Which workspace a path below /o/[slug] belongs to. */
 export function workspaceForPath(path: string): WorkspaceKey {
-  return path === "/admin" || path.startsWith("/admin/") ? "administration" : "operations";
+  const under = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
+  if (under("/admin")) return "administration";
+  if (under("/events")) return "events";
+  if (under("/messaging")) return "messaging";
+  if (under("/membership") || under("/people")) return "membership";
+  return "operations";
 }
 
 /** Current item: the longest matching path prefix. */
 export function activeItemKey(workspaces: readonly Workspace[], path: string): string | null {
-  let best: NavItem | null = null;
+  let best: string | null = null;
+  let bestItem: NavItem | null = null;
   for (const workspace of workspaces) {
     for (const group of workspace.groups) {
       for (const item of group.items) {
-        const matches =
+        const prefixes = item.path === "" ? [] : [item.path, ...(item.alsoMatches ?? [])];
+        const hit =
           item.path === ""
             ? path === "" || path === "/"
-            : path === item.path || path.startsWith(`${item.path}/`);
-        if (matches && (!best || item.path.length > best.path.length)) best = item;
+              ? item.path
+              : null
+            : (prefixes.find((prefix) => path === prefix || path.startsWith(`${prefix}/`)) ?? null);
+        if (hit !== null && (!best || hit.length > best.length)) {
+          best = hit;
+          bestItem = item;
+        }
       }
     }
   }
-  return best?.key ?? null;
+  return bestItem?.key ?? null;
 }
 
 export function flatItems(workspaces: readonly Workspace[]): NavItem[] {
