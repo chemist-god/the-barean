@@ -4,7 +4,13 @@ import { randomUUID } from "node:crypto";
 
 import type { z } from "zod";
 
-import { BackendRequestError, backendFetch, type BackendMethod } from "../backend";
+import {
+  BackendRequestError,
+  backendFetch,
+  backendText,
+  type BackendMethod,
+  type BackendTextResponse,
+} from "../backend";
 import { refreshCurrentSession } from "../session";
 import { readSession } from "../session-cookie";
 import { accessTokenNeedsRefresh } from "../session-expiry";
@@ -22,14 +28,20 @@ export type ApiRequestOptions<T> = {
   schema: z.ZodType<T> | null;
   /** Success statuses. Default: 200 for reads, 200/201 for writes. */
   expect?: readonly number[];
-  /** Writes always carry one; pass a key to make a retry replay safely. */
-  idempotencyKey?: string;
+  /**
+   * Writes carry one; pass a key to make a retry replay safely. Pass null for
+   * exports: the API stores the response of a keyed request, and an export is
+   * personal data that must not be kept there.
+   */
+  idempotencyKey?: string | null;
   /**
    * True only in Server Actions and Route Handlers, where the session cookie
    * can be rewritten. Server Components render the refresh gate instead.
    */
   canRefresh?: boolean;
 };
+
+const keyFor = (key: string | null | undefined) => (key === null ? undefined : (key ?? randomUUID()));
 
 const unauthenticated: ApiFailure = {
   ok: false,
@@ -49,7 +61,7 @@ export async function apiRequest<T>(
   const method = options.method ?? "GET";
   const isWrite = method !== "GET";
   const expect = options.expect ?? (isWrite ? [200, 201] : [200]);
-  const idempotencyKey = isWrite ? (options.idempotencyKey ?? randomUUID()) : undefined;
+  const idempotencyKey = isWrite ? keyFor(options.idempotencyKey) : undefined;
 
   let session = await readSession();
   if (!session) return unauthenticated;
@@ -86,4 +98,52 @@ export async function apiRequest<T>(
 
 export function apiGet<T>(path: string, schema: z.ZodType<T>, canRefresh = false) {
   return apiRequest(path, { schema, canRefresh });
+}
+
+/**
+ * A CSV request (import upload or export download) with the same session,
+ * refresh and replay rules as `apiRequest`. Failures are classified from
+ * problem details; a success returns the raw response for the caller.
+ */
+export async function apiText(
+  path: string,
+  options: {
+    method: BackendMethod;
+    body?: { text: string; contentType: string } | { json: unknown };
+    expect: readonly number[];
+    /** Null for exports; see `ApiRequestOptions`. */
+    idempotencyKey?: string | null;
+  },
+): Promise<{ ok: true; response: BackendTextResponse } | ApiFailure> {
+  let session = await readSession();
+  if (!session) return unauthenticated;
+  if (accessTokenNeedsRefresh(session.accessExpiresAt, Date.now())) {
+    session = await refreshCurrentSession(session);
+    if (!session) return unauthenticated;
+  }
+  const idempotencyKey = keyFor(options.idempotencyKey);
+  const send = async (accessToken: string) => {
+    try {
+      return await backendText(path, { ...options, accessToken, idempotencyKey });
+    } catch (error) {
+      if (error instanceof BackendRequestError) return null;
+      throw error;
+    }
+  };
+  let response = await send(session.accessToken);
+  if (response?.status === 401) {
+    const refreshed = await refreshCurrentSession(session);
+    if (!refreshed) return unauthenticated;
+    response = await send(refreshed.accessToken);
+  }
+  if (!response) return unavailable;
+  if (options.expect.includes(response.status)) return { ok: true, response };
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(response.text);
+  } catch {
+    parsed = null;
+  }
+  const failure = classifyResponse(response.status, parsed, null, options.expect);
+  return failure.ok ? unavailable : failure;
 }
