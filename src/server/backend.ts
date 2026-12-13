@@ -68,6 +68,66 @@ export async function backendFetch(
   }
 }
 
+export type BackendTextResponse = {
+  status: number;
+  contentType: string;
+  text: string;
+  headers: { contentDisposition: string | null; rowCount: string | null };
+};
+
+/**
+ * Raw transport for CSV: a text body in (an import file) or a text body out
+ * (an export). Same rules as `backendFetch`: server only, never cached.
+ */
+export async function backendText(
+  path: string,
+  init: {
+    method: BackendMethod;
+    body?: { text: string; contentType: string } | { json: unknown };
+    accessToken: string;
+    idempotencyKey?: string;
+  },
+): Promise<BackendTextResponse> {
+  const config = readRuntimeConfig();
+  const url = apiUrl(config.backendUrl, path);
+  const outgoing = new Headers();
+  outgoing.set("accept", "text/csv, application/json, application/problem+json");
+  outgoing.set("authorization", `Bearer ${init.accessToken}`);
+  if (init.idempotencyKey) outgoing.set("idempotency-key", init.idempotencyKey);
+  let body: string | undefined;
+  if (init.body && "text" in init.body) {
+    outgoing.set("content-type", init.body.contentType);
+    body = init.body.text;
+  } else if (init.body) {
+    outgoing.set("content-type", "application/json");
+    body = JSON.stringify(init.body.json);
+  }
+  const clientIp = await currentClientIp(config.trustedProxyHops);
+  if (clientIp) outgoing.set("x-forwarded-for", clientIp);
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: init.method,
+      headers: outgoing,
+      body,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(60_000),
+    });
+    return {
+      status: response.status,
+      contentType: (response.headers.get("content-type") ?? "").split(";")[0]!.trim(),
+      text: await response.text(),
+      headers: {
+        contentDisposition: response.headers.get("content-disposition"),
+        rowCount: response.headers.get("x-row-count"),
+      },
+    };
+  } catch {
+    throw new BackendRequestError();
+  }
+}
+
 async function currentClientIp(trustedHops: number): Promise<string | null> {
   if (trustedHops < 1) return null;
   try {
