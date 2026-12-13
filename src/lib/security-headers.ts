@@ -1,8 +1,10 @@
+import { MAP_TILE_ORIGIN } from "./map-tiles";
+
 /**
  * Security headers shared by the proxy (pages, with a per-request nonce) and
  * next.config (static assets). Pure so they can be unit tested.
  */
-export function contentSecurityPolicy(nonce: string, dev: boolean): string {
+export function contentSecurityPolicy(nonce: string, dev: boolean, mapTiles = false): string {
   const directives = [
     "default-src 'self'",
     // Next.js applies the nonce to its framework and page scripts;
@@ -13,7 +15,8 @@ export function contentSecurityPolicy(nonce: string, dev: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    // A map page also fetches its basemap from the one tile origin (lib/map-tiles).
+    mapTiles ? `connect-src 'self' ${MAP_TILE_ORIGIN}` : "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
