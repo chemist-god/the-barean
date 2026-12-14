@@ -24,6 +24,26 @@ const SPECS: Record<string, Record<string, StatusSpec>> = {
     ACTIVE: { label: "Member", tone: "success", icon: CircleCheckIcon },
     INACTIVE: { label: "Membership ended", tone: "neutral", icon: CircleSlashIcon },
   },
+  /** Compact labels for dense tables (the directory). */
+  membershipShort: {
+    PENDING: { label: "Awaiting approval", tone: "warning", icon: ClockIcon },
+    ACTIVE: { label: "Member", tone: "success", icon: CircleCheckIcon },
+    INACTIVE: { label: "Ended", tone: "neutral", icon: CircleSlashIcon },
+  },
+  transfer: {
+    REQUESTED: { label: "Awaiting decision", tone: "warning", icon: ClockIcon },
+    COMPLETED: { label: "Completed", tone: "success", icon: CircleCheckIcon },
+    REJECTED: { label: "Rejected", tone: "destructive", icon: BanIcon },
+    CANCELLED: { label: "Cancelled", tone: "neutral", icon: CircleSlashIcon },
+  },
+  achievement: {
+    ACTIVE: { label: "Recorded", tone: "success", icon: CircleCheckIcon },
+    REVOKED: { label: "Revoked", tone: "neutral", icon: CircleSlashIcon },
+  },
+  catalogue: {
+    ACTIVE: { label: "Active", tone: "success", icon: CircleCheckIcon },
+    ARCHIVED: { label: "Archived", tone: "neutral", icon: ArchiveIcon },
+  },
   participation: {
     PENDING: { label: "Awaiting approval", tone: "warning", icon: ClockIcon },
     ACTIVE: { label: "Participating", tone: "success", icon: CircleCheckIcon },
@@ -40,6 +60,45 @@ const SPECS: Record<string, Record<string, StatusSpec>> = {
   definition: {
     ACTIVE: { label: "Active", tone: "success", icon: CircleCheckIcon },
     ARCHIVED: { label: "Archived", tone: "neutral", icon: ArchiveIcon },
+  },
+  messageRun: {
+    AWAITING_APPROVAL: { label: "Awaiting approval", tone: "warning", icon: ClockIcon },
+    QUEUED: { label: "Scheduled or sending", tone: "info", icon: ClockIcon },
+    COMPLETED: { label: "Finished", tone: "success", icon: CircleCheckIcon },
+    FAILED: { label: "Failed", tone: "destructive", icon: CircleSlashIcon },
+    CANCELLED: { label: "Stopped", tone: "neutral", icon: CircleSlashIcon },
+  },
+  message: {
+    PLANNED: { label: "Planned", tone: "info", icon: ClockIcon },
+    LEFT_OUT: { label: "Will not get it", tone: "neutral", icon: CircleSlashIcon },
+    HELD: { label: "Awaiting approval", tone: "warning", icon: ClockIcon },
+    QUEUED: { label: "Waiting to send", tone: "info", icon: ClockIcon },
+    SENDING: { label: "Sending", tone: "info", icon: ClockIcon },
+    SENT: { label: "Sent", tone: "info", icon: CircleCheckIcon },
+    DELIVERED: { label: "Delivered", tone: "success", icon: CircleCheckIcon },
+    FAILED: { label: "Failed", tone: "destructive", icon: BanIcon },
+    UNCONFIRMED: { label: "Unconfirmed", tone: "warning", icon: CircleDashedIcon },
+    CANCELLED: { label: "Stopped", tone: "neutral", icon: CircleSlashIcon },
+    SKIPPED: { label: "Left out", tone: "neutral", icon: CircleSlashIcon },
+  },
+  senderId: {
+    PENDING: { label: "Awaiting approval", tone: "warning", icon: ClockIcon },
+    APPROVED: { label: "Approved", tone: "success", icon: CircleCheckIcon },
+    REJECTED: { label: "Rejected", tone: "destructive", icon: BanIcon },
+  },
+  followUp: {
+    OPEN: { label: "Open", tone: "info", icon: CircleDashedIcon },
+    CLOSED: { label: "Closed", tone: "neutral", icon: CircleCheckIcon },
+  },
+  event: {
+    SCHEDULED: { label: "Planned", tone: "info", icon: ClockIcon },
+    CANCELLED: { label: "Cancelled", tone: "destructive", icon: BanIcon },
+    DID_NOT_MEET: { label: "Did not meet", tone: "neutral", icon: CircleSlashIcon },
+  },
+  visitor: {
+    NEW: { label: "First visit", tone: "neutral", icon: CircleDashedIcon },
+    RETURNED: { label: "Came back", tone: "info", icon: CircleCheckIcon },
+    JOINED: { label: "Member", tone: "success", icon: CircleCheckIcon },
   },
   access: {
     INVITED: { label: "Invited", tone: "info", icon: MailIcon },
