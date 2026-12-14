@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhoneDisplay, personInitials } from "./person-display";
+import { ageOn, formatPhoneDisplay, genderLabel, personInitials } from "./person-display";
 
 describe("personInitials", () => {
   it("uses the first and last name", () => {
@@ -26,5 +26,19 @@ describe("formatPhoneDisplay", () => {
 
   it("keeps an irregular stored value unchanged", () => {
     expect(formatPhoneDisplay("+233 576001")).toBe("+233 576001");
+  });
+});
+
+describe("age and gender display (MP-1)", () => {
+  it("counts whole years, turning on the birthday", () => {
+    expect(ageOn("1990-03-06", "2026-03-05")).toBe(35);
+    expect(ageOn("1990-03-06", "2026-03-06")).toBe(36);
+    expect(ageOn("2000-02-29", "2026-02-28")).toBe(25);
+    expect(ageOn("2026-12-14", "2026-12-14")).toBe(0);
+  });
+
+  it("labels gender and leaves an unrecorded one empty", () => {
+    expect(genderLabel("FEMALE")).toBe("Female");
+    expect(genderLabel(null)).toBeNull();
   });
 });
