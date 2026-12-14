@@ -45,3 +45,17 @@ export function formatPhoneDisplay(stored: string): string {
   }
   return compact;
 }
+
+/** Whole years between a `YYYY-MM-DD` birth date and `today` (`YYYY-MM-DD`). */
+export function ageOn(dateOfBirth: string, today: string): number {
+  const [by, bm, bd] = dateOfBirth.split("-").map(Number);
+  const [ty, tm, td] = today.split("-").map(Number);
+  const hadBirthday = tm! > bm! || (tm === bm && td! >= bd!);
+  return ty! - by! - (hadBirthday ? 0 : 1);
+}
+
+const GENDER_LABELS = { FEMALE: "Female", MALE: "Male" } as const;
+
+export function genderLabel(gender: keyof typeof GENDER_LABELS | null): string | null {
+  return gender ? GENDER_LABELS[gender] : null;
+}
