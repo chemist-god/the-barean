@@ -41,11 +41,21 @@ export function MembershipQueue({
   };
 
   return (
-    <ul className="flex flex-col divide-y rounded-xl border bg-card">
+    <div className="md:grid md:grid-cols-[minmax(0,1.6fr)_6.5rem_minmax(8rem,1fr)_auto] md:gap-x-3">
+      <div className="col-span-full hidden items-center border-b bg-muted/40 px-4 py-2.5 text-xs font-medium text-muted-foreground md:grid md:grid-cols-subgrid">
+        <span>Person</span>
+        <span>Member code</span>
+        <span>When</span>
+        <span className="text-right">Status</span>
+      </div>
+      <ul className="col-span-full flex flex-col divide-y md:grid md:grid-cols-subgrid">
       {rows.map((row) => {
         const label = row.name ?? "Person record";
         return (
-          <li key={row.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <li
+            key={row.id}
+            className="col-span-full grid grid-cols-1 gap-3 px-4 py-3 md:grid-cols-subgrid md:items-center"
+          >
             <div className="min-w-0">
               {can.readPeople ? (
                 <Link
@@ -57,16 +67,20 @@ export function MembershipQueue({
               ) : (
                 <span className="font-medium">{label}</span>
               )}
-              <p className="text-sm text-muted-foreground">
-                {row.when}
-                {row.memberCode ? (
-                  <>
-                    {" · "}Member code <code className="font-mono">{row.memberCode}</code>
-                  </>
-                ) : null}
-              </p>
+              <p className="text-[13px] text-muted-foreground md:hidden">{row.when}</p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <p className={row.memberCode ? "text-sm" : "text-sm max-md:sr-only"}>
+              <span className="text-muted-foreground md:sr-only">Member code </span>
+              {row.memberCode ? (
+                <span className="font-mono text-foreground tabular-nums">{row.memberCode}</span>
+              ) : (
+                <span className="text-muted-foreground">
+                  —<span className="sr-only"> not issued yet</span>
+                </span>
+              )}
+            </p>
+            <p className="hidden text-sm text-muted-foreground md:block">{row.when}</p>
+            <div className="flex flex-wrap items-center gap-2 md:justify-end">
               <StatusBadge kind="membership" status={row.status} />
               {row.status === "PENDING" && can.approve ? (
                 <ConfirmDialog
@@ -110,6 +124,7 @@ export function MembershipQueue({
           </li>
         );
       })}
-    </ul>
+      </ul>
+    </div>
   );
 }
