@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Directory map — clickable concept (MP-6)</title>
+<style>
+:root{--bg:#f4f8fa;--card:#fff;--fg:#1c274c;--mfg:#475569;--bd:#d1dee5;--pr:#206e8c;--muted:#e4edf1;
+--m-out:#e5ecef;--m-sea:#cfe4ec;--m-land:#f7fafb;--m-rs:#ffffff;--m-coast:#9fb9c4;--m-dl:#4f7a8c;--m-sel:#1c274c;--m-lab:#4d5f70;--m-slab:#9fb5bf;
+--s-ground:#eef2ef;--s-road:#ffffff;--s-case:#cfd8dc;--s-park:#d6e8d2;--s-water:#bcd9e4;--s-lab:#4b5b68;--b-bg:#ffffff;--b-fg:#1c274c;
+--ok:#16a34a;--amb:#d97706;--gry:#94a3b8;--ease:cubic-bezier(.22,.7,.2,1);
+font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--fg);}
+.dmap{--m-out:#0f1a22;--m-sea:#08121a;--m-land:#15232e;--m-rs:#0d151d;--m-coast:#2e4656;--m-dl:#5d7d8e;--m-sel:#e6f3f8;--m-lab:#9db2c0;--m-slab:#05090d;
+--s-ground:#13202a;--s-road:#24363f;--s-case:#0c141a;--s-park:#16301f;--s-water:#0b1b26;--s-lab:#9db2c0;--b-bg:#1b2c39;--b-fg:#f0f5f8;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+#frame{height:100vh;min-height:620px;display:flex;justify-content:center}
+#app{position:relative;display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+body.phone{background:#cbd5dc}
+body.phone #frame{align-items:center;padding:24px}
+body.phone #app{width:390px;height:844px;max-height:calc(100vh - 48px);border-radius:28px;border:8px solid #1c274c;box-shadow:0 20px 60px rgb(15 23 42/.3)}
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 20px 10px;background:var(--card);border-bottom:1px solid var(--bd)}
+.top .eyebrow{font-size:12px;color:var(--mfg);margin:0}
+.top h1{font-size:22px;line-height:1.2;margin:2px 0 0;letter-spacing:-.01em}
+.seg{display:inline-flex;padding:3px;background:var(--muted);border-radius:10px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--mfg);min-height:32px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgb(15 23 42/.12)}
+.proto{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--mfg);padding:6px 10px;border:1px dashed var(--bd);border-radius:10px}
+.proto strong{color:var(--fg)}
+.proto select,.btn-s{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:5px 8px;font-size:12px;min-height:30px}
+/* filters */
+.filters{display:flex;align-items:center;gap:8px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none}
+.search{position:relative;flex:0 0 280px}
+.search input{width:100%;height:38px;border:1px solid var(--bd);border-radius:10px;padding:0 12px 0 36px;background:var(--bg);font-size:14px}
+.search svg{position:absolute;left:11px;top:11px;color:var(--mfg)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);font-size:13px;white-space:nowrap;flex:none}
+.chip[data-on=true]{border-color:var(--pr);background:#e3f0f5;color:#164e63}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.chip .k{color:var(--mfg)}
+.stseg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;flex:none}
+.stseg button{border:0;border-right:1px solid var(--bd);background:var(--card);height:36px;padding:0 11px;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.stseg button:last-child{border-right:0}
+.stseg button[aria-pressed=true]{background:var(--fg);color:#fff}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.reset{border:0;background:none;color:var(--pr);font-size:13px;font-weight:600;padding:0 6px;height:38px;flex:none}
+.sugg{position:absolute;z-index:40;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 32px rgb(15 23 42/.16);padding:6px;max-height:360px;overflow:auto}
+.sugg h4{margin:6px 8px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mfg)}
+.sugg button,.menu button.opt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px;border-radius:8px;font-size:14px;min-height:40px}
+.sugg button:hover,.sugg button.hl,.menu button.opt:hover{background:var(--muted)}
+.sugg small,.menu small{color:var(--mfg);font-size:12px;margin-left:auto}
+.menu{position:absolute;z-index:60;width:260px;max-height:380px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 32px rgb(15 23 42/.18);padding:6px}
+.menu button.opt[aria-checked=true]{font-weight:600;color:var(--pr)}
+.menu .sw{display:flex;justify-content:space-between;align-items:center;padding:8px;font-size:14px;gap:10px;min-height:42px}
+.menu .sw small{margin:0}
+.scrim{position:absolute;inset:0;z-index:50;background:transparent;border:0}
+/* body */
+.body{position:relative;flex:1;display:flex;min-height:0}
+.vp{position:relative;flex:1;min-width:0;overflow:hidden;background:var(--m-out);transition:background .4s}
+.tilt{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s var(--ease)}
+.is3d .tilt{transform:perspective(1500px) rotateX(50deg) scale(.92) translateY(-6%)}
+.box{position:absolute;top:0;bottom:0;left:50%;height:100%;aspect-ratio:475/670;transform:translateX(-50%);transform-style:preserve-3d}
+.zoom{position:absolute;inset:0;transition:opacity .5s}
+#cam{transform-origin:0 0;transition:transform .9s var(--ease)}
+.zoom svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rg{cursor:pointer;transition:fill .4s,opacity .3s}
+.rg:hover{opacity:.82}
+.slab{opacity:0;transition:opacity .6s}
+.is3d .slab{opacity:1}
+.ov{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.mk{border:0;background:none;padding:0;position:absolute;pointer-events:auto;transform:translate(-50%,-50%);transition:left .9s var(--ease),top .9s var(--ease),opacity .4s;animation:pop .45s var(--ease) both}
+.mk.late{animation-delay:.55s}
+.is3d .mk{transform:translate(-50%,-100%) rotateX(-50deg);transform-origin:50% 100%}
+@keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+.lab{position:absolute;transform:translate(-50%,-50%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--m-lab);white-space:nowrap;transition:left .9s var(--ease),top .9s var(--ease),opacity .4s;pointer-events:none}
+.lab.sea{font-style:italic;text-transform:none;letter-spacing:.04em;font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgb(28 39 76/.14);background:var(--b-bg);color:var(--b-fg);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgb(15 23 42/.18);min-height:30px;white-space:nowrap}
+.badge.big{font-size:15px;padding:7px 14px}
+.badge:hover{border-color:var(--pr)}
+.tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#1c274c;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;line-height:1.35;text-align:left}
+.tip b{font-weight:700}
+.mk:hover .tip,.mk:focus-visible .tip,.pin:hover .tip,.pin:focus-visible .tip{opacity:1}
+.mk:hover,.pin:hover{z-index:20}
+/* face stacks */
+.stack{display:inline-flex;align-items:center;border:0;background:var(--b-bg);border-radius:999px;padding:3px 8px 3px 3px;box-shadow:0 3px 10px rgb(15 23 42/.22);min-height:36px}
+.stack .av{width:28px;height:28px;font-size:10px;border:2px solid var(--b-bg);margin-right:-6px}
+.stack .more{margin-left:12px;font-size:12px;font-weight:700;color:var(--b-fg)}
+.stack.dim{opacity:.35}
+.stack.counts{padding:6px 12px;font-size:13px;font-weight:700;color:var(--b-fg)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.02em;flex:none}
+/* street */
+.street{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.25);transition:opacity .5s .35s,transform .9s var(--ease),visibility 0s .9s;background:var(--s-ground)}
+.at-street .street{opacity:1;visibility:visible;transform:scale(1);transition:opacity .5s .35s,transform .9s .2s var(--ease),visibility 0s}
+.at-street .zoom{opacity:0}
+.street>svg{position:absolute;inset:0;width:100%;height:100%}
+.slabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:600;color:var(--s-lab);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--s-ground),0 0 3px var(--s-ground)}
+.pin{position:absolute;border:0;background:none;padding:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;animation:drop .5s var(--ease) both;transition:opacity .3s}
+.pin .av{width:40px;height:40px;font-size:13px;border:2px solid var(--b-bg);outline:3px solid var(--ring);outline-offset:0;box-shadow:0 4px 10px rgb(15 23 42/.25)}
+.pin.dash .av{outline-style:dashed}
+.pin .tail{width:0;height:0;border:6px solid transparent;border-top:8px solid var(--ring);margin-top:2px}
+.pin[aria-pressed=true] .av{outline-width:4px;box-shadow:0 0 0 7px rgb(32 110 140/.28),0 4px 10px rgb(15 23 42/.25)}
+.pin.pulse::after{content:"";position:absolute;left:50%;top:22px;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--pr);animation:pulse 1.3s ease-out 3}
+@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(2.6);opacity:0}}
+@keyframes drop{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+.pin .n{position:absolute;top:-6px;right:-8px;background:#1c274c;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 6px;border:2px solid var(--b-bg)}
+.house .av{margin-right:-16px}
+.house .row{display:flex;padding-right:16px}
+.approx{position:absolute;transform:translate(-50%,-50%);border:2px dashed var(--amb);background:rgb(217 119 6/.08);border-radius:50%;width:120px;height:120px;display:flex;align-items:center;justify-content:center;animation:pop .5s var(--ease) both}
+.approx .stack{border:0}
+.legs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.church{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.church span{background:var(--pr);color:#fff;border-radius:10px;padding:6px 8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgb(15 23 42/.3);white-space:nowrap}
+.church i{width:0;height:0;border:6px solid transparent;border-top:8px solid var(--pr)}
+.radius{position:absolute;border-radius:50%;border:2px solid var(--pr);background:rgb(32 110 140/.1);transform:translate(-50%,-50%);transition:width .5s var(--ease),height .5s var(--ease);pointer-events:none}
+.radius b{position:absolute;right:-2px;top:50%;transform:translate(100%,-50%);background:var(--pr);color:#fff;font-size:11px;border-radius:6px;padding:2px 6px}
+/* overlays */
+.ui{position:absolute;z-index:10}
+.crumbs{top:14px;left:14px;display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:3px;box-shadow:0 2px 8px rgb(15 23 42/.1);max-width:calc(100% - 90px);overflow:hidden}
+.crumbs button{border:0;background:none;padding:6px 8px;border-radius:7px;font-size:13px;color:var(--mfg);white-space:nowrap;min-height:32px}
+.crumbs button:last-child{color:var(--fg);font-weight:600;cursor:default}
+.crumbs button:not(:last-child):hover{background:var(--muted)}
+.crumbs .sep{color:var(--bd)}
+.tools{top:14px;right:14px;display:flex;flex-direction:column;gap:8px}
+.tgrp{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 2px 8px rgb(15 23 42/.12);overflow:hidden}
+.tgrp button{width:44px;height:44px;border:0;border-bottom:1px solid var(--bd);background:none;display:flex;align-items:center;justify-content:center;color:var(--fg);position:relative}
+.tgrp button:last-child{border-bottom:0}
+.tgrp button:hover{background:var(--muted)}
+.tgrp button[aria-pressed=true]{background:var(--pr);color:#fff}
+.tgrp button:disabled{color:var(--gry);cursor:not-allowed;background:none}
+.tgrp button .tip{right:calc(100% + 10px);left:auto;bottom:auto;top:50%;transform:translateY(-50%)}
+.tgrp button:hover .tip,.tgrp button:focus-visible .tip{opacity:1}
+.rbar{top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:5px 6px 5px 12px;box-shadow:0 4px 14px rgb(15 23 42/.16);font-size:13px;white-space:nowrap}
+.rbar .seg button{padding:5px 10px}
+.rbar .x{border:0;background:none;width:34px;height:34px;border-radius:8px}
+.legend{left:14px;bottom:52px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:12px;box-shadow:0 2px 8px rgb(15 23 42/.1);max-width:240px}
+.legend h5{margin:0 0 6px;font-size:12px}
+.legend .row{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--mfg)}
+.legend .ramp{display:flex;gap:2px;margin-top:4px}
+.legend .ramp span{flex:1;height:10px;border-radius:2px}
+.legend .ticks{display:flex;justify-content:space-between;color:var(--mfg);font-size:11px;margin-top:3px}
+.legend .ring{width:16px;height:16px;border-radius:50%;border:3px solid;flex:none;background:var(--muted)}
+.strip{left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:8px 14px;background:color-mix(in srgb,var(--card) 92%,transparent);border-top:1px solid var(--bd);font-size:13px;color:var(--mfg);backdrop-filter:blur(8px)}
+.strip b{color:var(--fg)}
+.strip .sp{margin-left:auto}
+.linkbtn{border:0;background:none;color:var(--pr);font-weight:600;padding:4px 6px;font-size:13px;min-height:32px}
+.toast{left:50%;bottom:64px;transform:translateX(-50%);background:#1c274c;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 8px 20px rgb(15 23 42/.3);animation:pop .3s both;max-width:90%}
+/* panel */
+.panel{width:380px;flex:none;background:var(--card);border-left:1px solid var(--bd);display:flex;flex-direction:column;min-height:0;animation:slidein .35s var(--ease) both}
+.panel[hidden]{display:none}
+@keyframes slidein{from{transform:translateX(30px);opacity:0}}
+.ph{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 18px;border-bottom:1px solid var(--bd)}
+.ph h2{font-size:15px;margin:0;flex:1}
+.iconbtn{border:0;background:none;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--mfg)}
+.iconbtn:hover{background:var(--muted)}
+.pb{flex:1;overflow:auto;padding:18px}
+.handle{display:none}
+.who{display:flex;gap:14px;align-items:center}
+.who .av{width:72px;height:72px;font-size:22px;border:3px solid #fff;outline:3px solid var(--ring)}
+.who.dash .av{outline-style:dashed}
+.who h3{margin:0;font-size:19px;line-height:1.2}
+.who p{margin:4px 0 0;color:var(--mfg);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;margin-top:6px}
+.actions{display:flex;gap:8px;margin:16px 0}
+.actions a,.actions button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--card);font-size:13px;font-weight:600;text-decoration:none;color:var(--fg)}
+.actions .primary{background:var(--pr);border-color:var(--pr);color:#fff}
+dl.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:13px}
+dl.facts dt{color:var(--mfg)}
+dl.facts dd{margin:0;font-weight:500}
+.note{font-size:12px;color:var(--mfg);background:var(--muted);border-radius:10px;padding:10px 12px;margin-top:16px;line-height:1.45}
+.list{list-style:none;margin:0;padding:0}
+.list li button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:8px;border-radius:10px;text-align:left;min-height:52px}
+.list li button:hover{background:var(--muted)}
+.list .av{width:36px;height:36px;font-size:12px;border:2px solid #fff;outline:2px solid var(--ring)}
+.list .meta{display:flex;flex-direction:column;min-width:0;flex:1}
+.list .meta b{font-size:14px;font-weight:600}
+.list .meta span{font-size:12px;color:var(--mfg)}
+.list .cnt{margin-left:auto;font-weight:700;font-size:14px}
+.bar{height:6px;border-radius:3px;background:var(--pr);margin-top:4px}
+.grp{margin-top:16px}
+.grp h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13px}
+.grp h4 .c{margin-left:auto;font-size:18px}
+.grp p{margin:0 0 6px;font-size:12px;color:var(--mfg)}
+.names{font-size:13px;line-height:1.6}
+.sumrow{display:flex;gap:10px;margin-top:8px}
+.sumrow div{flex:1;background:var(--muted);border-radius:10px;padding:10px}
+.sumrow b{display:block;font-size:20px}
+.sumrow span{font-size:12px;color:var(--mfg)}
+/* narrow */
+.narrow .top{padding:10px 14px}
+.narrow .proto{margin-left:0;width:100%;padding:4px 8px}
+.narrow .proto strong,.narrow .proto .vl{display:none}
+.narrow .filters{padding:8px 14px}
+.narrow .search{flex-basis:220px}
+.narrow .legend,.narrow .strip{display:none}
+.narrow .crumbs{top:10px;left:10px}
+.narrow .tools{top:10px;right:10px}
+.narrow .rbar{top:auto;bottom:150px}
+.narrow .panel{position:absolute;left:0;right:0;bottom:0;width:auto;z-index:30;border-left:0;border-top:1px solid var(--bd);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgb(15 23 42/.2);transition:height .35s var(--ease);animation:none}
+.narrow .panel.snap-peek{height:118px}
+.narrow .panel.snap-half{height:52%}
+.narrow .panel.snap-full{height:92%}
+.narrow .handle{display:flex;justify-content:center;border:0;background:none;width:100%;padding:8px 0 2px;min-height:24px}
+.narrow .handle span{width:40px;height:5px;border-radius:3px;background:var(--bd)}
+.narrow .ph{padding:4px 10px 8px 18px}
+.narrow .toast{bottom:136px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="frame"><div id="app">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Membership › Directory</p>
+      <h1>Directory</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Directory view">
+      <button type="button" aria-pressed="false" id="listView">List</button>
+      <button type="button" aria-pressed="true">Map</button>
+    </div>
+    <div class="proto" role="group" aria-label="Prototype controls">
+      <strong>Prototype</strong>
+      <label><span class="vl">View as</span>
+        <select id="role">
+          <option value="admin">Pastor / admin</option>
+          <option value="leader">Unit leader (Choir)</option>
+          <option value="clerk">Clerk (counts only)</option>
+        </select>
+      </label>
+      <button type="button" class="btn-s" id="themeBtn">Dark map</button>
+      <button type="button" class="btn-s" id="phoneBtn">Phone frame</button>
+    </div>
+  </header>
+  <div class="filters" id="filters">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Name, member no. or place" aria-label="Search people and places" autocomplete="off">
+    </div>
+    <div id="chips" style="display:contents"></div>
+  </div>
+  <main class="body">
+    <section class="vp" id="vp" aria-label="Member map">
+      <div class="tilt">
+        <div class="box">
+          <div class="zoom" id="zoom"><svg id="map" viewBox="0 0 475 670" aria-hidden="true"></svg></div>
+          <div class="ov" id="ov"></div>
+        </div>
+        <div class="street" id="street">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <rect width="100" height="100" fill="var(--s-ground)"/>
+            <path d="M70 62 L88 64 L86 82 L68 80Z" fill="var(--s-park)"/>
+            <path d="M4 6 L22 4 L24 16 L6 18Z" fill="var(--s-park)"/>
+            <path d="M0 60 C20 55 30 70 50 67 S80 95 100 90" fill="none" stroke="var(--s-water)" stroke-width="7" vector-effect="non-scaling-stroke"/>
+            <g fill="none" stroke="var(--s-case)" vector-effect="non-scaling-stroke">
+              <path d="M0 78 L100 18" stroke-width="18" vector-effect="non-scaling-stroke"/>
+              <path d="M30 0 L42 100 M0 40 L100 52" stroke-width="11" vector-effect="non-scaling-stroke"/>
+              <path d="M60 0 L70 100 M12 0 L20 100 M0 88 L100 93 M80 0 L86 100 M0 14 L100 30 M50 40 L56 100 M0 66 L36 68" stroke-width="6" vector-effect="non-scaling-stroke"/>
+            </g>
+            <g fill="none" stroke="var(--s-road)" stroke-linecap="round">
+              <path d="M0 78 L100 18" stroke-width="14" vector-effect="non-scaling-stroke"/>
+              <path d="M30 0 L42 100 M0 40 L100 52" stroke-width="8" vector-effect="non-scaling-stroke"/>
+              <path d="M60 0 L70 100 M12 0 L20 100 M0 88 L100 93 M80 0 L86 100 M0 14 L100 30 M50 40 L56 100 M0 66 L36 68" stroke-width="4" vector-effect="non-scaling-stroke"/>
+            </g>
+            <polygon id="areaPoly" points="" fill="rgb(32 110 140 / .12)" stroke="var(--pr)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span class="slabel" style="left:74%;top:37%">Madina–Adenta Highway</span>
+          <span class="slabel" style="left:35%;top:9%">Zongo Junction Rd</span>
+          <span class="slabel" style="left:44%;top:47%">Madina Market</span>
+          <span class="slabel" style="left:78%;top:73%">Social Welfare Park</span>
+          <span class="slabel" style="left:8%;top:37%">Estate Rd</span>
+          <svg class="legs" id="legs" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="church" style="left:48%;top:58%"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5"/></svg>City of Hope · Madina</span><i></i></div>
+          <div id="radius"></div>
+          <div id="pins"></div>
+        </div>
+      </div>
+      <nav class="ui crumbs" id="crumbs" aria-label="Map location"></nav>
+      <div class="ui tools" id="tools"></div>
+      <div class="ui rbar" id="rbar" hidden></div>
+      <div class="ui legend" id="legend"></div>
+      <div class="ui strip" id="strip"></div>
+      <div class="ui toast" id="toast" role="status" hidden></div>
+    </section>
+    <aside class="panel" id="panel" hidden aria-label="Details"></aside>
+  </main>
+  <div id="menuHost"></div>
+</div></div>
+
+<script>
+const GEO = {"regions":[{"id":"ga","name":"Greater Accra","cap":"Accra","count":921,"seed":[0.7053,0.8269],"bb":[0.589,0.7431,0.873,0.8831],"d":"M414.7 548.6L400.0 552.0L365.0 558.0L340.0 567.0L320.0 577.0L290.7 591.7L279.8 547.8L343.7 497.9Z","districts":[{"id":"ga0","name":"Accra Metro","place":"Dansoman","count":79,"pt":[0.6589,0.8575],"d":"M321.9 576.1L320.0 577.0L290.7 591.7L286.3 574.1L303.1 569.4L317.8 570.3Z"},{"id":"ga1","name":"Okaikwei North","place":"Achimota","count":68,"pt":[0.66,0.844],"d":"M317.8 570.3L303.1 569.4L316.5 558.5L318.8 564.3Z"},{"id":"ga2","name":"Ga West","place":"Amasaman","count":33,"pt":[0.6505,0.8358],"d":"M286.3 574.1L279.8 547.8L302.3 530.2L317.0 548.4L317.3 550.3L316.5 558.5L303.1 569.4Z"},{"id":"ga3","name":"La Nkwantanang-Madina","place":"Madina","count":196,"pt":[0.6811,0.8381],"d":"M318.8 564.3L316.5 558.5L317.3 550.3L330.3 563.3L329.2 564.3Z"},{"id":"ga4","name":"Adentan","place":"Adenta","count":151,"pt":[0.6916,0.8306],"d":"M330.3 563.3L317.3 550.3L317.0 548.4L334.9 550.4L331.2 563.0Z"},{"id":"ga5","name":"Ayawaso West","place":"East Legon","count":128,"pt":[0.6811,0.8466],"d":"M326.0 574.0L321.9 576.1L317.8 570.3L318.8 564.3L329.2 564.3Z"},{"id":"ga6","name":"Ledzokuku","place":"Teshie–Spintex","count":112,"pt":[0.6989,0.8507],"d":"M337.3 568.4L326.0 574.0L329.2 564.3L330.2 563.3L331.2 563.0L334.0 564.3Z"},{"id":"ga7","name":"Tema Metro","place":"Tema","count":84,"pt":[0.7158,0.841],"d":"M414.7 548.6L400.0 552.0L365.0 558.0L340.0 567.0L337.3 568.4L334.0 564.3L387.1 528.9Z"},{"id":"ga8","name":"Ashaiman","place":"Ashaiman","count":49,"pt":[0.7095,0.8343],"d":"M334.0 564.3L331.2 563.0L334.9 550.4L386.0 528.0L387.1 528.9Z"},{"id":"ga9","name":"Shai-Osudoku","place":"Dodowa","count":21,"pt":[0.6947,0.8104],"d":"M334.9 550.4L317.0 548.4L302.3 530.2L343.7 497.9L386.0 528.0Z"}]},{"id":"ce","name":"Central","cap":"Cape Coast","count":118,"seed":[0.4842,0.8657],"bb":[0.3413,0.7638,0.6119,0.9434],"d":"M279.8 547.8L290.7 591.7L290.0 592.0L260.0 608.0L230.0 620.0L190.0 630.0L185.7 632.1L162.1 532.8L220.8 511.7Z","districts":[{"id":"ce0","name":"Awutu Senya East","place":"Kasoa","count":74,"pt":[0.6253,0.8597],"d":"M279.8 547.8L289.7 587.6L257.8 550.2L260.5 536.0Z"},{"id":"ce1","name":"Cape Coast Metro","place":"Cape Coast","count":21,"pt":[0.4526,0.9209],"d":"M248.9 612.4L230.0 620.0L190.0 630.0L185.7 632.1L175.8 590.5L239.1 587.2Z"},{"id":"ce2","name":"Effutu","place":"Winneba","count":15,"pt":[0.5832,0.8851],"d":"M289.7 587.6L290.7 591.7L290.0 592.0L260.0 608.0L248.9 612.4L239.1 587.2L257.8 550.2Z"},{"id":"ce3","name":"Assin Central","place":"Assin Fosu","count":8,"pt":[0.4463,0.8358],"d":"M175.8 590.5L162.1 532.8L220.8 511.7L260.5 536.0L257.8 550.2L239.1 587.2Z"}]},{"id":"we","name":"Western","cap":"Sekondi-Takoradi","count":52,"seed":[0.2632,0.903],"bb":[0.0632,0.7861,0.391,0.9791],"d":"M185.7 632.1L165.0 642.0L130.0 656.0L90.0 640.0L50.0 630.0L30.0 620.0L41.4 581.9L146.8 526.7L162.1 532.8Z","districts":[{"id":"we0","name":"Sekondi-Takoradi","place":"Takoradi","count":36,"pt":[0.3453,0.9478],"d":"M185.7 632.1L165.0 642.0L130.0 656.0L107.6 647.0L178.2 600.6Z"},{"id":"we1","name":"Tarkwa-Nsuaem","place":"Tarkwa","count":16,"pt":[0.2968,0.8955],"d":"M107.6 647.0L90.0 640.0L50.0 630.0L30.0 620.0L41.4 581.9L146.8 526.7L162.1 532.8L178.2 600.6Z"}]},{"id":"wn","name":"Western North","cap":"Sefwi Wiawso","count":9,"seed":[0.1474,0.7463],"bb":[0.0316,0.6758,0.309,0.8685],"d":"M146.8 526.7L41.4 581.9L45.0 570.0L15.0 520.0L30.0 470.0L32.2 452.8L129.6 482.7Z","districts":[{"id":"wn0","name":"Sefwi Wiawso","place":"Sefwi Wiawso","count":9,"pt":[0.1937,0.7597],"d":"M146.8 526.7L41.4 581.9L45.0 570.0L15.0 520.0L30.0 470.0L32.2 452.8L129.6 482.7Z"}]},{"id":"ea","name":"Eastern","cap":"Koforidua","count":134,"seed":[0.6,0.7313],"bb":[0.4648,0.5773,0.7236,0.8176],"d":"M326.7 404.3L343.7 497.9L279.8 547.8L220.8 511.7L257.8 406.0L291.7 386.8Z","districts":[{"id":"ea0","name":"New Juaben South","place":"Koforidua","count":41,"pt":[0.6611,0.7776],"d":"M327.1 510.8L305.6 527.6L295.7 490.0L325.2 457.4Z"},{"id":"ea1","name":"Akuapem North","place":"Akropong","count":37,"pt":[0.6968,0.794],"d":""},{"id":"ea2","name":"Suhum","place":"Suhum","count":29,"pt":[0.6211,0.7851],"d":"M305.6 527.6L279.8 547.8L241.2 524.2L295.7 490.0Z"},{"id":"ea3","name":"Kwahu West","place":"Nkawkaw","count":15,"pt":[0.5537,0.709],"d":"M326.7 404.3L333.7 442.6L325.2 457.4L295.7 490.0L241.2 524.2L220.8 511.7L257.8 406.0L291.7 386.8Z"},{"id":"ea4","name":"Yilo Krobo","place":"Somanya","count":12,"pt":[0.7179,0.7761],"d":"M333.7 442.6L343.7 497.9L327.1 510.8L325.2 457.4Z"}]},{"id":"vo","name":"Volta","cap":"Ho","count":58,"seed":[0.8316,0.7015],"bb":[0.6878,0.5848,0.9684,0.8188],"d":"M401.5 391.8L392.0 430.0L410.0 470.0L435.0 500.0L460.0 520.0L430.0 545.0L414.7 548.6L343.7 497.9L326.7 404.3Z","districts":[{"id":"vo0","name":"Ho Municipal","place":"Ho","count":27,"pt":[0.8147,0.7015],"d":"M397.6 442.5L410.0 470.0L424.2 487.0L415.3 499.3L381.1 524.6L343.7 497.9L333.6 442.5Z"},{"id":"vo1","name":"Keta","place":"Keta","count":12,"pt":[0.9158,0.7985],"d":"M447.9 530.1L430.0 545.0L414.7 548.6L381.1 524.6L415.3 499.3Z"},{"id":"vo2","name":"Hohoe","place":"Hohoe","count":11,"pt":[0.8147,0.6194],"d":"M401.5 391.8L392.0 430.0L397.6 442.5L333.6 442.5L326.7 404.3Z"},{"id":"vo3","name":"Ketu South","place":"Aflao","count":8,"pt":[0.9516,0.7716],"d":"M424.2 487.0L435.0 500.0L460.0 520.0L447.9 530.1L415.3 499.3Z"}]},{"id":"ot","name":"Oti","cap":"Dambai","count":6,"seed":[0.7789,0.4776],"bb":[0.5907,0.3437,0.8526,0.6034],"d":"M380.1 230.3L395.0 270.0L405.0 310.0L398.0 360.0L402.0 390.0L401.5 391.8L326.7 404.3L291.7 386.8L280.6 292.4Z","districts":[{"id":"ot0","name":"Krachi East","place":"Dambai","count":6,"pt":[0.7537,0.4821],"d":"M380.1 230.3L395.0 270.0L405.0 310.0L398.0 360.0L402.0 390.0L401.5 391.8L326.7 404.3L291.7 386.8L280.6 292.4Z"}]},{"id":"as","name":"Ashanti","cap":"Kumasi","count":96,"seed":[0.3895,0.6791],"bb":[0.2727,0.5866,0.5427,0.7953],"d":"M257.8 406.0L220.8 511.7L162.1 532.8L146.8 526.7L129.6 482.7L145.6 406.6L158.4 393.0Z","districts":[{"id":"as0","name":"Kumasi Metro","place":"Kumasi","count":61,"pt":[0.3747,0.6881],"d":"M130.0 480.9L143.7 415.6L184.8 440.0L195.6 487.6Z"},{"id":"as1","name":"Ejisu","place":"Ejisu","count":14,"pt":[0.4211,0.6806],"d":"M245.9 440.0L224.2 501.9L195.6 487.6L184.8 440.0Z"},{"id":"as2","name":"Obuasi","place":"Obuasi","count":12,"pt":[0.3642,0.7612],"d":"M224.2 501.9L220.8 511.7L162.1 532.8L146.8 526.7L129.6 482.7L130.0 480.9L195.6 487.6Z"},{"id":"as3","name":"Mampong","place":"Mampong","count":9,"pt":[0.4211,0.6328],"d":"M257.8 406.0L245.9 440.0L184.8 440.0L143.7 415.6L145.6 406.6L158.4 393.0Z"}]},{"id":"ah","name":"Ahafo","cap":"Goaso","count":7,"seed":[0.1895,0.6493],"bb":[0.0677,0.5949,0.3065,0.7205],"d":"M145.6 406.6L129.6 482.7L32.2 452.8L35.0 430.0L41.3 398.6Z","districts":[{"id":"ah0","name":"Asunafo North","place":"Goaso","count":7,"pt":[0.1853,0.6716],"d":"M145.6 406.6L129.6 482.7L32.2 452.8L35.0 430.0L41.3 398.6Z"}]},{"id":"bo","name":"Bono","cap":"Sunyani","count":14,"seed":[0.2,0.5522],"bb":[0.0869,0.3999,0.3334,0.6068],"d":"M158.4 393.0L145.6 406.6L41.3 398.6L45.0 380.0L80.0 320.0L65.0 270.0L65.1 268.0L130.8 296.4Z","districts":[{"id":"bo0","name":"Sunyani","place":"Sunyani","count":14,"pt":[0.2253,0.591],"d":"M158.4 393.0L145.6 406.6L41.3 398.6L45.0 380.0L80.0 320.0L65.0 270.0L65.1 268.0L130.8 296.4Z"}]},{"id":"be","name":"Bono East","cap":"Techiman","count":11,"seed":[0.4211,0.5075],"bb":[0.2753,0.3905,0.6141,0.606],"d":"M280.6 292.4L291.7 386.8L257.8 406.0L158.4 393.0L130.8 296.4L235.1 261.6Z","districts":[{"id":"be0","name":"Techiman","place":"Techiman","count":11,"pt":[0.3074,0.5537],"d":"M280.6 292.4L291.7 386.8L257.8 406.0L158.4 393.0L130.8 296.4L235.1 261.6Z"}]},{"id":"sa","name":"Savannah","cap":"Damongo","count":4,"seed":[0.3368,0.3284],"bb":[0.1371,0.1964,0.495,0.4424],"d":"M216.9 138.6L235.1 261.6L130.8 296.4L65.1 268.0L69.6 187.3L203.2 131.6Z","districts":[{"id":"sa0","name":"West Gonja","place":"Damongo","count":4,"pt":[0.3326,0.3313],"d":"M216.9 138.6L235.1 261.6L130.8 296.4L65.1 268.0L69.6 187.3L203.2 131.6Z"}]},{"id":"no","name":"Northern","cap":"Tamale","count":31,"seed":[0.6211,0.2985],"bb":[0.4567,0.2036,0.8253,0.4365],"d":"M377.3 158.2L392.0 180.0L380.0 230.0L380.1 230.3L280.6 292.4L235.1 261.6L216.9 138.6L224.7 136.4Z","districts":[{"id":"no0","name":"Tamale Metro","place":"Tamale","count":26,"pt":[0.5389,0.2836],"d":"M301.9 279.1L280.6 292.4L235.1 261.6L216.9 138.6L224.7 136.4L295.5 146.5Z"},{"id":"no1","name":"Yendi","place":"Yendi","count":5,"pt":[0.7137,0.2776],"d":"M377.3 158.2L392.0 180.0L380.0 230.0L380.1 230.3L301.9 279.1L295.5 146.5Z"}]},{"id":"ne","name":"North East","cap":"Nalerigu","count":3,"seed":[0.6526,0.1418],"bb":[0.473,0.0269,0.7958,0.2361],"d":"M323.2 18.2L325.0 18.0L340.0 30.0L370.0 60.0L378.0 100.0L365.0 140.0L377.3 158.2L224.7 136.4Z","districts":[{"id":"ne0","name":"East Mamprusi","place":"Nalerigu","count":3,"pt":[0.6379,0.1149],"d":"M323.2 18.2L325.0 18.0L340.0 30.0L370.0 60.0L378.0 100.0L365.0 140.0L377.3 158.2L224.7 136.4Z"}]},{"id":"ue","name":"Upper East","cap":"Bolgatanga","count":18,"seed":[0.5263,0.0672],"bb":[0.3438,0.0272,0.6803,0.2069],"d":"M163.3 30.0L180.0 30.0L220.0 28.0L280.0 23.0L323.2 18.2L224.7 136.4L216.9 138.6L203.2 131.6Z","districts":[{"id":"ue0","name":"Bolgatanga","place":"Bolgatanga","count":14,"pt":[0.5368,0.0761],"d":"M163.3 30.0L180.0 30.0L220.0 28.0L279.7 23.0L290.5 57.4L224.7 136.4L216.9 138.6L203.2 131.6Z"},{"id":"ue1","name":"Bawku","place":"Bawku","count":4,"pt":[0.6653,0.0478],"d":"M279.7 23.0L280.0 23.0L323.2 18.2L290.5 57.4Z"}]},{"id":"uw","name":"Upper West","cap":"Wa","count":14,"seed":[0.2316,0.1493],"bb":[0.0947,0.0448,0.4278,0.2795],"d":"M57.0 32.0L120.0 30.0L163.3 30.0L203.2 131.6L69.6 187.3L70.0 180.0L45.0 130.0L50.0 70.0Z","districts":[{"id":"uw0","name":"Wa Municipal","place":"Wa","count":14,"pt":[0.1895,0.1851],"d":"M57.0 32.0L120.0 30.0L163.3 30.0L203.2 131.6L69.6 187.3L70.0 180.0L45.0 130.0L50.0 70.0Z"}]}],"outline":"M57.0 32.0L120.0 30.0L180.0 30.0L220.0 28.0L280.0 23.0L325.0 18.0L340.0 30.0L370.0 60.0L378.0 100.0L365.0 140.0L392.0 180.0L380.0 230.0L395.0 270.0L405.0 310.0L398.0 360.0L402.0 390.0L392.0 430.0L410.0 470.0L435.0 500.0L460.0 520.0L430.0 545.0L400.0 552.0L365.0 558.0L340.0 567.0L320.0 577.0L290.0 592.0L260.0 608.0L230.0 620.0L190.0 630.0L165.0 642.0L130.0 656.0L90.0 640.0L50.0 630.0L30.0 620.0L45.0 570.0L15.0 520.0L30.0 470.0L35.0 430.0L45.0 380.0L80.0 320.0L65.0 270.0L70.0 180.0L45.0 130.0L50.0 70.0Z","borders":"M321.9 576.1L320.0 577.0L290.7 591.7L286.3 574.1L303.1 569.4L317.8 570.3ZM317.8 570.3L303.1 569.4L316.5 558.5L318.8 564.3ZM286.3 574.1L279.8 547.8L302.3 530.2L317.0 548.4L317.3 550.3L316.5 558.5L303.1 569.4ZM318.8 564.3L316.5 558.5L317.3 550.3L330.3 563.3L329.2 564.3ZM330.3 563.3L317.3 550.3L317.0 548.4L334.9 550.4L331.2 563.0ZM326.0 574.0L321.9 576.1L317.8 570.3L318.8 564.3L329.2 564.3ZM337.3 568.4L326.0 574.0L329.2 564.3L330.2 563.3L331.2 563.0L334.0 564.3ZM414.7 548.6L400.0 552.0L365.0 558.0L340.0 567.0L337.3 568.4L334.0 564.3L387.1 528.9ZM334.0 564.3L331.2 563.0L334.9 550.4L386.0 528.0L387.1 528.9ZM334.9 550.4L317.0 548.4L302.3 530.2L343.7 497.9L386.0 528.0ZM279.8 547.8L289.7 587.6L257.8 550.2L260.5 536.0ZM248.9 612.4L230.0 620.0L190.0 630.0L185.7 632.1L175.8 590.5L239.1 587.2ZM289.7 587.6L290.7 591.7L290.0 592.0L260.0 608.0L248.9 612.4L239.1 587.2L257.8 550.2ZM175.8 590.5L162.1 532.8L220.8 511.7L260.5 536.0L257.8 550.2L239.1 587.2ZM185.7 632.1L165.0 642.0L130.0 656.0L107.6 647.0L178.2 600.6ZM107.6 647.0L90.0 640.0L50.0 630.0L30.0 620.0L41.4 581.9L146.8 526.7L162.1 532.8L178.2 600.6ZM327.1 510.8L305.6 527.6L295.7 490.0L325.2 457.4ZM305.6 527.6L279.8 547.8L241.2 524.2L295.7 490.0ZM326.7 404.3L333.7 442.6L325.2 457.4L295.7 490.0L241.2 524.2L220.8 511.7L257.8 406.0L291.7 386.8ZM333.7 442.6L343.7 497.9L327.1 510.8L325.2 457.4ZM397.6 442.5L410.0 470.0L424.2 487.0L415.3 499.3L381.1 524.6L343.7 497.9L333.6 442.5ZM447.9 530.1L430.0 545.0L414.7 548.6L381.1 524.6L415.3 499.3ZM401.5 391.8L392.0 430.0L397.6 442.5L333.6 442.5L326.7 404.3ZM424.2 487.0L435.0 500.0L460.0 520.0L447.9 530.1L415.3 499.3ZM130.0 480.9L143.7 415.6L184.8 440.0L195.6 487.6ZM245.9 440.0L224.2 501.9L195.6 487.6L184.8 440.0ZM224.2 501.9L220.8 511.7L162.1 532.8L146.8 526.7L129.6 482.7L130.0 480.9L195.6 487.6ZM257.8 406.0L245.9 440.0L184.8 440.0L143.7 415.6L145.6 406.6L158.4 393.0ZM301.9 279.1L280.6 292.4L235.1 261.6L216.9 138.6L224.7 136.4L295.5 146.5ZM377.3 158.2L392.0 180.0L380.0 230.0L380.1 230.3L301.9 279.1L295.5 146.5ZM163.3 30.0L180.0 30.0L220.0 28.0L279.7 23.0L290.5 57.4L224.7 136.4L216.9 138.6L203.2 131.6ZM279.7 23.0L280.0 23.0L323.2 18.2L290.5 57.4Z","sea":"M460.0 520.0L1940.0 520.0L1940.0 1730.0L-1460.0 1730.0L-1460.0 620.0L30.0 620.0L30.0 620.0L50.0 630.0L90.0 640.0L130.0 656.0L165.0 642.0L190.0 630.0L230.0 620.0L260.0 608.0L290.0 592.0L320.0 577.0L340.0 567.0L365.0 558.0L400.0 552.0L430.0 545.0L460.0 520.0Z","hexes":"<path d=\"M252.1 47.0L252.1 52.0L247.7 54.6L243.3 52.0L243.3 47.0L247.7 44.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M261.6 47.0L261.6 52.0L257.2 54.6L252.8 52.0L252.8 47.0L257.2 44.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M256.9 55.2L256.9 60.3L252.4 62.9L248.0 60.3L248.0 55.2L252.4 52.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M94.9 121.2L94.9 126.3L90.5 128.8L86.1 126.3L86.1 121.2L90.5 118.7Z\" fill=\"#fde8cf\"></path>\n<path d=\"M252.1 178.9L252.1 184.1L247.7 186.6L243.3 184.1L243.3 178.9L247.7 176.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M261.6 178.9L261.6 184.1L257.2 186.6L252.8 184.1L252.8 178.9L257.2 176.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M271.2 178.9L271.2 184.1L266.7 186.6L262.3 184.1L262.3 178.9L266.7 176.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M247.3 187.2L247.3 192.3L242.9 194.8L238.5 192.3L238.5 187.2L242.9 184.7Z\" fill=\"#fde8cf\"></path>\n<path d=\"M256.9 187.2L256.9 192.3L252.4 194.8L248.0 192.3L248.0 187.2L252.4 184.7Z\" fill=\"#fde8cf\"></path>\n<path d=\"M266.4 187.2L266.4 192.3L262.0 194.8L257.6 192.3L257.6 187.2L262.0 184.7Z\" fill=\"#fde8cf\"></path>\n<path d=\"M252.1 195.4L252.1 200.6L247.7 203.1L243.3 200.6L243.3 195.4L247.7 192.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M261.6 195.4L261.6 200.6L257.2 203.1L252.8 200.6L252.8 195.4L257.2 192.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M271.2 195.4L271.2 200.6L266.7 203.1L262.3 200.6L262.3 195.4L266.7 192.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M152.1 368.7L152.1 373.8L147.7 376.4L143.2 373.8L143.2 368.7L147.7 366.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M109.2 393.4L109.2 398.6L104.8 401.1L100.4 398.6L100.4 393.4L104.8 390.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M118.7 393.4L118.7 398.6L114.3 401.1L109.9 398.6L109.9 393.4L114.3 390.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M175.9 442.9L175.9 448.1L171.5 450.6L167.1 448.1L167.1 442.9L171.5 440.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M185.4 442.9L185.4 448.1L181.0 450.6L176.6 448.1L176.6 442.9L181.0 440.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M194.9 442.9L194.9 448.1L190.5 450.6L186.1 448.1L186.1 442.9L190.5 440.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M171.1 451.2L171.1 456.3L166.7 458.9L162.3 456.3L162.3 451.2L166.7 448.6Z\" fill=\"#fbc98f\"></path>\n<path d=\"M180.7 451.2L180.7 456.3L176.2 458.9L171.8 456.3L171.8 451.2L176.2 448.6Z\" fill=\"#fbc98f\"></path>\n<path d=\"M190.2 451.2L190.2 456.3L185.8 458.9L181.3 456.3L181.3 451.2L185.8 448.6Z\" fill=\"#fbc98f\"></path>\n<path d=\"M199.7 451.2L199.7 456.3L195.3 458.9L190.9 456.3L190.9 451.2L195.3 448.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M166.4 459.4L166.4 464.6L161.9 467.1L157.5 464.6L157.5 459.4L161.9 456.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M175.9 459.4L175.9 464.6L171.5 467.1L167.1 464.6L167.1 459.4L171.5 456.9Z\" fill=\"#fbc98f\"></path>\n<path d=\"M185.4 459.4L185.4 464.6L181.0 467.1L176.6 464.6L176.6 459.4L181.0 456.9Z\" fill=\"#f59e4a\"></path>\n<path d=\"M194.9 459.4L194.9 464.6L190.5 467.1L186.1 464.6L186.1 459.4L190.5 456.9Z\" fill=\"#fbc98f\"></path>\n<path d=\"M385.5 459.4L385.5 464.6L381.1 467.1L376.6 464.6L376.6 459.4L381.1 456.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M395.0 459.4L395.0 464.6L390.6 467.1L386.2 464.6L386.2 459.4L390.6 456.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M171.1 467.7L171.1 472.8L166.7 475.4L162.3 472.8L162.3 467.7L166.7 465.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M180.7 467.7L180.7 472.8L176.2 475.4L171.8 472.8L171.8 467.7L176.2 465.1Z\" fill=\"#fbc98f\"></path>\n<path d=\"M190.2 467.7L190.2 472.8L185.8 475.4L181.3 472.8L181.3 467.7L185.8 465.1Z\" fill=\"#fbc98f\"></path>\n<path d=\"M199.7 467.7L199.7 472.8L195.3 475.4L190.9 472.8L190.9 467.7L195.3 465.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M380.7 467.7L380.7 472.8L376.3 475.4L371.9 472.8L371.9 467.7L376.3 465.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M390.2 467.7L390.2 472.8L385.8 475.4L381.4 472.8L381.4 467.7L385.8 465.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M399.8 467.7L399.8 472.8L395.3 475.4L390.9 472.8L390.9 467.7L395.3 465.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M175.9 475.9L175.9 481.1L171.5 483.6L167.1 481.1L167.1 475.9L171.5 473.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M185.4 475.9L185.4 481.1L181.0 483.6L176.6 481.1L176.6 475.9L181.0 473.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M385.5 475.9L385.5 481.1L381.1 483.6L376.6 481.1L376.6 475.9L381.1 473.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M395.0 475.9L395.0 481.1L390.6 483.6L386.2 481.1L386.2 475.9L390.6 473.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M309.3 508.9L309.3 514.0L304.8 516.6L300.4 514.0L300.4 508.9L304.8 506.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M318.8 508.9L318.8 514.0L314.4 516.6L310.0 514.0L310.0 508.9L314.4 506.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M328.3 508.9L328.3 514.0L323.9 516.6L319.5 514.0L319.5 508.9L323.9 506.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M304.5 517.2L304.5 522.3L300.1 524.9L295.7 522.3L295.7 517.2L300.1 514.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M314.0 517.2L314.0 522.3L309.6 524.9L305.2 522.3L305.2 517.2L309.6 514.6Z\" fill=\"#fbc98f\"></path>\n<path d=\"M323.5 517.2L323.5 522.3L319.1 524.9L314.7 522.3L314.7 517.2L319.1 514.6Z\" fill=\"#fbc98f\"></path>\n<path d=\"M333.1 517.2L333.1 522.3L328.7 524.9L324.2 522.3L324.2 517.2L328.7 514.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M309.3 525.5L309.3 530.5L304.8 533.1L300.4 530.5L300.4 525.5L304.8 522.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M318.8 525.5L318.8 530.5L314.4 533.1L310.0 530.5L310.0 525.5L314.4 522.9Z\" fill=\"#fbc98f\"></path>\n<path d=\"M328.3 525.5L328.3 530.5L323.9 533.1L319.5 530.5L319.5 525.5L323.9 522.9Z\" fill=\"#fbc98f\"></path>\n<path d=\"M337.8 525.5L337.8 530.5L333.4 533.1L329.0 530.5L329.0 525.5L333.4 522.9Z\" fill=\"#fbc98f\"></path>\n<path d=\"M314.0 533.7L314.0 538.8L309.6 541.4L305.2 538.8L305.2 533.7L309.6 531.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M323.5 533.7L323.5 538.8L319.1 541.4L314.7 538.8L314.7 533.7L319.1 531.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M333.1 533.7L333.1 538.8L328.7 541.4L324.2 538.8L324.2 533.7L328.7 531.1Z\" fill=\"#fbc98f\"></path>\n<path d=\"M342.6 533.7L342.6 538.8L338.2 541.4L333.8 538.8L333.8 533.7L338.2 531.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M309.3 542.0L309.3 547.0L304.8 549.6L300.4 547.0L300.4 542.0L304.8 539.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M318.8 542.0L318.8 547.0L314.4 549.6L310.0 547.0L310.0 542.0L314.4 539.4Z\" fill=\"#fbc98f\"></path>\n<path d=\"M328.3 542.0L328.3 547.0L323.9 549.6L319.5 547.0L319.5 542.0L323.9 539.4Z\" fill=\"#fbc98f\"></path>\n<path d=\"M337.8 542.0L337.8 547.0L333.4 549.6L329.0 547.0L329.0 542.0L333.4 539.4Z\" fill=\"#fbc98f\"></path>\n<path d=\"M347.4 542.0L347.4 547.0L342.9 549.6L338.5 547.0L338.5 542.0L342.9 539.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M304.5 550.2L304.5 555.3L300.1 557.9L295.7 555.3L295.7 550.2L300.1 547.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M314.0 550.2L314.0 555.3L309.6 557.9L305.2 555.3L305.2 550.2L309.6 547.6Z\" fill=\"#f59e4a\"></path>\n<path d=\"M323.5 550.2L323.5 555.3L319.1 557.9L314.7 555.3L314.7 550.2L319.1 547.6Z\" fill=\"#d97706\"></path>\n<path d=\"M333.1 550.2L333.1 555.3L328.7 557.9L324.2 555.3L324.2 550.2L328.7 547.6Z\" fill=\"#d97706\"></path>\n<path d=\"M342.6 550.2L342.6 555.3L338.2 557.9L333.8 555.3L333.8 550.2L338.2 547.6Z\" fill=\"#f59e4a\"></path>\n<path d=\"M352.1 550.2L352.1 555.3L347.7 557.9L343.3 555.3L343.3 550.2L347.7 547.6Z\" fill=\"#fbc98f\"></path>\n<path d=\"M299.7 558.5L299.7 563.5L295.3 566.1L290.9 563.5L290.9 558.5L295.3 555.9Z\" fill=\"#fbc98f\"></path>\n<path d=\"M309.3 558.5L309.3 563.5L304.8 566.1L300.4 563.5L300.4 558.5L304.8 555.9Z\" fill=\"#f59e4a\"></path>\n<path d=\"M318.8 558.5L318.8 563.5L314.4 566.1L310.0 563.5L310.0 558.5L314.4 555.9Z\" fill=\"#9a4a06\"></path>\n<path d=\"M328.3 558.5L328.3 563.5L323.9 566.1L319.5 563.5L319.5 558.5L323.9 555.9Z\" fill=\"#9a4a06\"></path>\n<path d=\"M337.8 558.5L337.8 563.5L333.4 566.1L329.0 563.5L329.0 558.5L333.4 555.9Z\" fill=\"#9a4a06\"></path>\n<path d=\"M347.4 558.5L347.4 563.5L342.9 566.1L338.5 563.5L338.5 558.5L342.9 555.9Z\" fill=\"#f59e4a\"></path>\n<path d=\"M356.9 558.5L356.9 563.5L352.5 566.1L348.1 563.5L348.1 558.5L352.5 555.9Z\" fill=\"#fbc98f\"></path>\n<path d=\"M295.0 566.7L295.0 571.8L290.6 574.4L286.1 571.8L286.1 566.7L290.6 564.1Z\" fill=\"#fbc98f\"></path>\n<path d=\"M304.5 566.7L304.5 571.8L300.1 574.4L295.7 571.8L295.7 566.7L300.1 564.1Z\" fill=\"#f59e4a\"></path>\n<path d=\"M314.0 566.7L314.0 571.8L309.6 574.4L305.2 571.8L305.2 566.7L309.6 564.1Z\" fill=\"#d97706\"></path>\n<path d=\"M323.5 566.7L323.5 571.8L319.1 574.4L314.7 571.8L314.7 566.7L319.1 564.1Z\" fill=\"#9a4a06\"></path>\n<path d=\"M333.1 566.7L333.1 571.8L328.7 574.4L324.2 571.8L324.2 566.7L328.7 564.1Z\" fill=\"#9a4a06\"></path>\n<path d=\"M290.2 575.0L290.2 580.0L285.8 582.6L281.4 580.0L281.4 575.0L285.8 572.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M299.7 575.0L299.7 580.0L295.3 582.6L290.9 580.0L290.9 575.0L295.3 572.4Z\" fill=\"#f59e4a\"></path>\n<path d=\"M309.3 575.0L309.3 580.0L304.8 582.6L300.4 580.0L300.4 575.0L304.8 572.4Z\" fill=\"#f59e4a\"></path>\n<path d=\"M318.8 575.0L318.8 580.0L314.4 582.6L310.0 580.0L310.0 575.0L314.4 572.4Z\" fill=\"#d97706\"></path>\n<path d=\"M295.0 583.2L295.0 588.3L290.6 590.9L286.1 588.3L286.1 583.2L290.6 580.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M304.5 583.2L304.5 588.3L300.1 590.9L295.7 588.3L295.7 583.2L300.1 580.6Z\" fill=\"#fbc98f\"></path>\n<path d=\"M214.0 608.0L214.0 613.0L209.6 615.6L205.2 613.0L205.2 608.0L209.6 605.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M223.5 608.0L223.5 613.0L219.1 615.6L214.7 613.0L214.7 608.0L219.1 605.4Z\" fill=\"#fde8cf\"></path>\n<path d=\"M209.2 616.2L209.2 621.3L204.8 623.9L200.4 621.3L200.4 616.2L204.8 613.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M218.8 616.2L218.8 621.3L214.3 623.9L209.9 621.3L209.9 616.2L214.3 613.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M228.3 616.2L228.3 621.3L223.9 623.9L219.5 621.3L219.5 616.2L223.9 613.6Z\" fill=\"#fde8cf\"></path>\n<path d=\"M166.4 624.5L166.4 629.5L161.9 632.1L157.5 629.5L157.5 624.5L161.9 621.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M175.9 624.5L175.9 629.5L171.5 632.1L167.1 629.5L167.1 624.5L171.5 621.9Z\" fill=\"#fde8cf\"></path>\n<path d=\"M161.6 632.7L161.6 637.8L157.2 640.4L152.8 637.8L152.8 632.7L157.2 630.1Z\" fill=\"#fde8cf\"></path>\n<path d=\"M171.1 632.7L171.1 637.8L166.7 640.4L162.3 637.8L162.3 632.7L166.7 630.1Z\" fill=\"#fbc98f\"></path>\n<path d=\"M180.7 632.7L180.7 637.8L176.2 640.4L171.8 637.8L171.8 632.7L176.2 630.1Z\" fill=\"#fde8cf\"></path>","hexCount":94};
+const W = 475, H = 670;
+const REG = GEO.regions, byReg = Object.fromEntries(REG.map(r => [r.id, r]));
+const DIST = REG.flatMap(r => r.districts.map(d => ({ ...d, region: r.id })));
+const byDist = Object.fromEntries(DIST.map(d => [d.id, d]));
+const TOTAL = { exact: 1284, loc: 212, none: 61 };
+
+const STATUS = {
+  active:   { label: 'Active', ring: 'var(--ok)', bg: '#dcfce7', fg: '#14532d', dash: false },
+  visitor:  { label: 'Visitor / pending', ring: 'var(--amb)', bg: '#fef3c7', fg: '#78350f', dash: false },
+  newc:     { label: 'New convert · no status yet', ring: 'var(--amb)', bg: '#fef3c7', fg: '#78350f', dash: true },
+  inactive: { label: 'Inactive', ring: 'var(--gry)', bg: '#f1f5f9', fg: '#334155', dash: false },
+};
+const ST_GROUP = { all: null, active: ['active'], visitor: ['visitor', 'newc'], inactive: ['inactive'] };
+const ST_FRAC = { all: 1, active: .71, visitor: .17, inactive: .12 };
+const UNITS = ['Choir', 'Youth', "Men's Fellowship", "Women's Fellowship", 'Ushering', 'Media', "Children's Ministry", 'Elders'];
+const UNIT_FRAC = { Choir: .09, Youth: .22, "Men's Fellowship": .14, "Women's Fellowship": .18, Ushering: .07, Media: .04, "Children's Ministry": .1, Elders: .05 };
+const AGES = ['Children 0–12', 'Teens 13–17', 'Young adults 18–35', 'Adults 36–59', 'Seniors 60+'];
+const AGE_FRAC = { 'Children 0–12': .14, 'Teens 13–17': .1, 'Young adults 18–35': .38, 'Adults 36–59': .29, 'Seniors 60+': .09 };
+
+// Synthetic people (no real members). x/y are % of the street view.
+const P = (id, name, no, st, unit, age, x, y, extra = {}) => ({ id, name, no, st, unit, age, x, y, ...extra });
+const PEOPLE = [
+  P('p1', 'Abena Owusu-Ansah', 'COH-00412', 'active', 'Choir', 'Young adults 18–35', 56, 40, { phone: '+233 24 555 0118', gps: 'GA-492-7731' }),
+  P('p2', 'Kwame Mensah', 'COH-00087', 'active', "Men's Fellowship", 'Adults 36–59', 24, 62, { phone: '+233 20 555 0142', gps: 'GA-488-1902' }),
+  P('p3', 'Efua Boateng', 'COH-01377', 'visitor', null, 'Young adults 18–35', 66, 30, { phone: '+233 55 555 0177', gps: 'GA-493-0446' }),
+  P('p4', 'Yaw Darko', 'COH-00231', 'inactive', 'Ushering', 'Adults 36–59', 78, 46, { phone: '+233 24 555 0193', gps: 'GA-495-6620' }),
+  P('p5', 'Akosua Frimpong', 'COH-00156', 'active', "Women's Fellowship", 'Adults 36–59', 36, 76, { phone: '+233 27 555 0126', gps: 'GA-487-3318' }),
+  P('p6', 'Kofi Asante', 'COH-01402', 'newc', 'Youth', 'Teens 13–17', 88, 70, { minor: true, gps: 'GA-496-2275' }),
+  P('p7', 'Ama Serwaa Adjei', 'COH-00698', 'active', 'Choir', 'Young adults 18–35', 13, 50, { phone: '+233 50 555 0161', gps: 'GA-486-9013' }),
+  P('p8', 'Kwabena Ofori', 'COH-00744', 'active', 'Media', 'Young adults 18–35', 61, 82, { phone: '+233 24 555 0109', gps: 'GA-491-4480' }),
+  P('p9', 'Esi Quaye', 'COH-01365', 'visitor', "Children's Ministry", 'Adults 36–59', 29, 40, { phone: '+233 20 555 0135', gps: 'GA-489-7754' }),
+  P('p10', 'Nana Yaw Agyeman', 'COH-00012', 'active', 'Elders', 'Seniors 60+', 83, 24, { phone: '+233 24 555 0150', gps: 'GA-497-0031' }),
+  P('p11', 'Adwoa Nyarko', 'COH-00933', 'active', 'Youth', 'Teens 13–17', 67, 61, { house: 'h1', minor: true, gps: 'GA-492-5508' }),
+  P('p12', 'Kojo Nyarko', 'COH-00931', 'active', "Men's Fellowship", 'Adults 36–59', 67, 61, { house: 'h1', phone: '+233 24 555 0184', gps: 'GA-492-5508' }),
+  P('p13', 'Maame Nyarko', 'COH-00932', 'active', 'Choir', 'Adults 36–59', 67, 61, { house: 'h1', phone: '+233 24 555 0185', gps: 'GA-492-5508' }),
+  P('p14', 'Selorm Agbeko', 'COH-01118', 'active', 'Ushering', 'Young adults 18–35', 46, 23, { phone: '+233 55 555 0112', gps: 'GA-490-8817' }),
+  P('p15', 'Dela Kpodo', 'COH-00305', 'inactive', null, 'Seniors 60+', 92, 88, { phone: '+233 20 555 0199', gps: 'GA-498-1206' }),
+];
+const GROUP = { id: 'g1', name: 'Madina Estates', x: 18, y: 25, people: [
+  P('q1', 'Fiifi Arthur', 'COH-00810', 'active', 'Media', 'Young adults 18–35', 0, 0, { phone: '+233 24 555 0171' }),
+  P('q2', 'Naa Dedei Tetteh', 'COH-00522', 'active', 'Choir', 'Adults 36–59', 0, 0, { phone: '+233 20 555 0164' }),
+  P('q3', 'Edem Kumah', 'COH-01390', 'visitor', null, 'Young adults 18–35', 0, 0, { phone: '+233 55 555 0130' }),
+  P('q4', 'Gifty Amponsah', 'COH-00467', 'active', "Women's Fellowship", 'Adults 36–59', 0, 0, { phone: '+233 27 555 0148' }),
+  P('q5', 'Samuel Ankrah', 'COH-00274', 'inactive', "Men's Fellowship", 'Seniors 60+', 0, 0, { phone: '+233 24 555 0103' }),
+  P('q6', 'Lydia Owusu', 'COH-01411', 'newc', 'Youth', 'Young adults 18–35', 0, 0, { phone: '+233 50 555 0157' }),
+] };
+GROUP.people.forEach(p => { p.approx = true; p.loc = GROUP.name; });
+const ALL_PEOPLE = [...PEOPLE, ...GROUP.people];
+const AREA = [[40, 30], [72, 20], [84, 50], [62, 74], [36, 62]];
+
+const TONES = [['#dbeafe', '#1e3a8a'], ['#fde68a', '#78350f'], ['#dcfce7', '#14532d'], ['#fce7f3', '#831843'], ['#e0e7ff', '#3730a3'], ['#ccfbf1', '#134e4a'], ['#ffedd5', '#7c2d12']];
+const tone = (s) => TONES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+const initials = (n) => n.split(/[\s-]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const avatar = (p, cls = '') => { const [b, f] = tone(p.name); return `<span class="av ${cls}" style="background:${b};color:${f}" aria-hidden="true">${initials(p.name)}</span>`; };
+const fmt = (n) => n.toLocaleString('en-GB');
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const ICON = {
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', home: '<path d="M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>', radius: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12h9"/>',
+  area: '<path d="M4 7 14 3l6 8-5 10-11-4z"/>', cube: '<path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>', phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', chev: '<path d="m6 9 6 6 6-6"/>', back: '<path d="m15 18-6-6 6-6"/>',
+};
+const icon = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+// ---------- state ----------
+const S = { level: 'country', region: null, district: null, place: null, sel: null, panel: null, tool: null, km: 2,
+  status: 'all', unit: 'all', age: 'all', role: 'admin', shading: true, people: true, density: false, tilt: false,
+  dark: false, spider: false, snap: 'half', pulse: null, menu: null, q: '', hl: 0, toast: null };
+const vp = { w: 1000, h: 700 };
+let T = { s: 1, tx: 0, ty: 0 };
+const app = document.getElementById('app'), vpEl = document.getElementById('vp');
+const set = (patch) => { Object.assign(S, patch); render(); };
+
+const factor = () => ST_FRAC[S.status] * (S.unit === 'all' ? 1 : UNIT_FRAC[S.unit]) * (S.age === 'all' ? 1 : AGE_FRAC[S.age]);
+const shown = (n) => Math.round(n * factor());
+const countLabel = (n) => n === 0 ? '0' : n < 5 ? '<5' : fmt(n);
+const RAMP_L = ['#e3eef2', '#c4dde6', '#93c1d2', '#5596b0', '#206e8c'], RAMP_D = ['#1a3340', '#1d4a5c', '#25667e', '#3685a3', '#5fb0cf'];
+const BINS = [1, 10, 50, 100, 500];
+const binOf = (n) => { let k = -1; BINS.forEach((b, i) => { if (n >= b) k = i; }); return k; };
+
+function fit(bb, m, cap = 40) {
+  const ratio = vp.w / (vp.h * W / H);
+  const w = Math.max(bb[2] - bb[0], .001), h = Math.max(bb[3] - bb[1], .001);
+  const s = Math.min(m / h, m * ratio / w, cap);
+  return { s, tx: .5 - s * (bb[0] + bb[2]) / 2, ty: .5 - s * (bb[1] + bb[3]) / 2 };
+}
+const fx = (lon) => (lon + 3.4) * 100 / W, fy = (lat) => (11.3 - lat) * 100 / H;
+const GA_FOCUS = [fx(-0.42), fy(5.93), fx(0.08), fy(5.5)];
+const regionT = (id) => fit(id === 'ga' ? GA_FOCUS : byReg[id].bb, .8);
+function computeT() {
+  if (S.level === 'country') return fit([0, 0, 1, 1], .92);
+  const rt = regionT(S.region);
+  if (S.level === 'region' && !S.district) return rt;
+  const pt = byDist[S.district]?.pt;
+  if (!pt) return rt;
+  if (S.level === 'street') { const s = rt.s * 6; return { s, tx: .5 - s * pt[0], ty: .5 - s * pt[1] }; }
+  const t = fit([pt[0] - .03, pt[1] - .022, pt[0] + .03, pt[1] + .022], .8);
+  const s = Math.min(Math.max(t.s, rt.s * 1.3), rt.s * 2.2);
+  return { s, tx: .5 - s * pt[0], ty: .5 - s * pt[1] };
+}
+const scr = (p) => [(T.tx + T.s * p[0]) * 100, (T.ty + T.s * p[1]) * 100];
+
+// ---------- map svg (built once) ----------
+const svg = document.getElementById('map');
+svg.innerHTML = `<g id="cam"><path d="${GEO.sea}" fill="var(--m-sea)"/>
+<path class="slab" d="${GEO.outline}" fill="var(--m-slab)" transform="translate(0 9)"/>
+<path d="${GEO.outline}" fill="var(--m-land)" stroke="var(--m-coast)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+<g id="rgs">${REG.map(r => `<path class="rg" data-act="region" data-id="${r.id}" d="${r.d}" stroke="var(--m-rs)" stroke-width="1.4" vector-effect="non-scaling-stroke"><title>${r.name}</title></path>`).join('')}</g>
+<g id="hex" style="transition:opacity .4s">${GEO.hexes}</g>
+<path id="dlines" d="${GEO.borders}" fill="none" stroke="var(--m-dl)" stroke-width=".8" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" style="transition:opacity .5s"/>
+<path id="selD" d="" fill="rgb(32 110 140 / .16)" stroke="var(--m-sel)" stroke-width="2" stroke-dasharray="7 4" vector-effect="non-scaling-stroke"/>
+<path id="selR" d="" fill="none" stroke="var(--m-sel)" stroke-width="2.6" vector-effect="non-scaling-stroke"/></g>`;
+
+// ---------- markers with keyed reuse so they glide with the camera ----------
+const ov = document.getElementById('ov');
+const live = new Map();
+function syncMarkers(items) {
+  const keep = new Set();
+  for (const it of items) {
+    keep.add(it.key);
+    let el = live.get(it.key);
+    if (!el) { el = document.createElement(it.tag || 'button'); if (el.tagName === 'BUTTON') el.type = 'button'; live.set(it.key, el); ov.appendChild(el); }
+    el.className = it.cls; el.innerHTML = it.html;
+    Object.entries(it.attrs || {}).forEach(([k, v]) => el.setAttribute(k, v));
+    el.style.left = it.x + '%'; el.style.top = it.y + '%';
+  }
+  for (const [k, el] of live) if (!keep.has(k)) { el.remove(); live.delete(k); }
+}
+
+function visiblePeople() {
+  const g = ST_GROUP[S.status];
+  return PEOPLE.filter(p => (!g || g.includes(p.st)) && (S.unit === 'all' || p.unit === S.unit) && (S.age === 'all' || p.age === S.age)
+    && (S.role !== 'leader' || p.unit === 'Choir'));
+}
+function visibleGroup() {
+  const g = ST_GROUP[S.status];
+  return GROUP.people.filter(p => (!g || g.includes(p.st)) && (S.unit === 'all' || p.unit === S.unit) && (S.age === 'all' || p.age === S.age)
+    && (S.role !== 'leader' || p.unit === 'Choir'));
+}
+const faceSet = (seed) => { const arr = ALL_PEOPLE; return [0, 1, 2].map(i => arr[(seed * 5 + i * 7) % arr.length]); };
+
+// ---------- render ----------
+function render() {
+  app.classList.toggle('narrow', app.clientWidth < 760);
+  vpEl.classList.toggle('dmap', S.dark);
+  vpEl.classList.toggle('is3d', S.tilt && S.level !== 'street');
+  vpEl.classList.toggle('at-street', S.level === 'street');
+  T = computeT();
+  document.getElementById('cam').style.transform = `translate(${T.tx * W}px, ${T.ty * H}px) scale(${T.s})`;
+  const ramp = S.dark ? RAMP_D : RAMP_L;
+  for (const el of svg.querySelectorAll('.rg')) {
+    const r = byReg[el.dataset.id]; const n = shown(r.count); const k = binOf(n);
+    const dim = S.region && S.region !== r.id && S.level !== 'country';
+    const focus = S.level !== 'country' && S.region === r.id;
+    el.setAttribute('fill', focus ? (S.dark ? '#1a3340' : '#e6f0f4') : !S.shading || k < 0 ? 'var(--m-land)' : ramp[k]);
+    el.style.opacity = dim ? .45 : (S.density ? .55 : 1);
+  }
+  document.getElementById('hex').style.opacity = S.density ? 1 : 0;
+  document.getElementById('dlines').style.opacity = S.level === 'country' ? 0 : 1;
+  document.getElementById('selR').setAttribute('d', S.region && S.level !== 'country' ? byReg[S.region].d : '');
+  document.getElementById('selD').setAttribute('d', S.district && S.level !== 'country' ? byDist[S.district].d : '');
+
+  const items = [];
+  if (S.level === 'country') {
+    [['Côte d\'Ivoire', -.2, .45, ''], ['Togo', 1.1, .45, ''], ['Burkina Faso', .45, -.035, ''], ['Gulf of Guinea', .5, 1.05, 'sea']].forEach(([t, x, y, c]) => {
+      const [sx, sy] = scr([x, y]); items.push({ key: 'lab' + t, tag: 'span', cls: 'lab ' + c, html: t, x: sx, y: sy });
+    });
+    if (S.people || S.shading) REG.forEach(r => {
+      const n = shown(r.count); if (!n) return;
+      const [sx, sy] = scr(r.seed);
+      items.push({ key: 'rb' + r.id, cls: 'mk' + (n >= 500 ? '' : ''), x: sx, y: sy, attrs: { 'data-act': 'region', 'data-id': r.id, 'aria-label': `${r.name}: ${countLabel(n)} members. Zoom in.` },
+        html: `<span class="badge ${n >= 500 ? 'big' : ''}">${countLabel(n)}</span><span class="tip"><b>${r.name}</b><br>${countLabel(n)} members · capital ${r.cap}<br>Click to zoom in</span>` });
+    });
+  } else if (S.level === 'region' && S.people) {
+    byReg[S.region].districts.forEach((d, i) => {
+      const n = shown(d.count); if (!n) return;
+      const [sx, sy] = scr(d.pt); const dim = S.district && S.district !== d.id;
+      const faces = S.role === 'clerk' ? '' : faceSet(i + d.count).map(p => avatar(p)).join('');
+      const more = n > 3 ? `+${n - 3 < 5 && n > 3 ? n - 3 : fmt(n - 3)}` : '';
+      items.push({ key: 'cl' + d.id, cls: 'mk late', x: sx, y: sy, attrs: { 'data-act': 'cluster', 'data-id': d.id, 'aria-label': `${d.place}, ${d.name}: ${countLabel(n)} members. Open street view.` },
+        html: S.role === 'clerk' ? `<span class="stack counts ${dim ? 'dim' : ''}">${countLabel(n)}</span><span class="tip"><b>${d.place}</b> · ${d.name}<br>${countLabel(n)} members</span>`
+          : `<span class="stack ${dim ? 'dim' : ''}">${faces}<span class="more">${n < 5 ? '<5' : more}</span></span><span class="tip"><b>${d.place}</b> · ${d.name}<br>${countLabel(n)} members · click to see who</span>` });
+    });
+  }
+  syncMarkers(items);
+  renderStreet(); renderChips(); renderCrumbs(); renderTools(); renderLegend(); renderStrip(); renderPanel(); renderMenu(); renderToast();
+}
+
+function personPin(p, x, y, extraCls = '') {
+  const st = STATUS[p.st];
+  return `<button type="button" class="pin ${st.dash ? 'dash' : ''} ${S.pulse === p.id ? 'pulse' : ''} ${extraCls}" style="left:${x};top:${y};--ring:${st.ring}" data-act="person" data-id="${p.id}" aria-pressed="${S.sel === p.id}" aria-label="${esc(p.name)}, ${st.label}${p.unit ? ', ' + p.unit : ''}">
+    ${avatar(p)}<span class="tail"></span><span class="tip"><b>${esc(p.name)}</b><br>${st.label}${p.unit ? ' · ' + p.unit : ''}</span></button>`;
+}
+function renderStreet() {
+  const pins = document.getElementById('pins'), legs = document.getElementById('legs');
+  document.getElementById('areaPoly').setAttribute('points', S.tool === 'area' ? AREA.map(p => p.join(',')).join(' ') : '');
+  if (S.level !== 'street' || S.role === 'clerk') { pins.innerHTML = ''; legs.innerHTML = ''; document.getElementById('radius').innerHTML = ''; return; }
+  const vis = visiblePeople(); let html = '';
+  if (S.people) {
+    const g = visibleGroup();
+    if (g.length) html += `<button type="button" class="approx" style="left:${GROUP.x}%;top:${GROUP.y}%" data-act="group" aria-label="${g.length} people placed approximately in ${GROUP.name}">
+      <span class="stack">${g.slice(0, 3).map(p => avatar(p)).join('')}<span class="more">${g.length > 3 ? '+' + (g.length - 3) : ''}</span></span>
+      <span class="tip" style="bottom:calc(100% - 6px)"><b>${GROUP.name}</b> · approximate<br>${g.length} placed at the locality centre</span></button>`;
+    const solo = vis.filter(p => !p.house), house = vis.filter(p => p.house);
+    solo.forEach(p => { html += personPin(p, p.x + '%', p.y + '%'); });
+    let legsHtml = '';
+    if (house.length === 1) html += personPin(house[0], house[0].x + '%', house[0].y + '%');
+    else if (house.length > 1) {
+      const hx = house[0].x, hy = house[0].y;
+      if (S.spider) {
+        house.forEach((p, i) => {
+          const a = -Math.PI / 2 + (i - (house.length - 1) / 2) * 0.9, r = 70;
+          const ox = Math.cos(a) * r, oy = Math.sin(a) * r;
+          html += personPin(p, `calc(${hx}% + ${ox}px)`, `calc(${hy}% + ${oy + 22}px)`);
+          legsHtml += `<line x1="${hx}" y1="${hy}" x2="${hx + ox / vp.w * 100}" y2="${hy + (oy + 22) / vp.h * 100}" stroke="var(--m-sel)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+        });
+        legsHtml += `<circle cx="${hx}" cy="${hy}" r=".5" fill="var(--m-sel)"/>`;
+      } else {
+        html += `<button type="button" class="pin house" style="left:${hx}%;top:${hy}%;--ring:var(--ok)" data-act="spider" aria-label="${house.length} people at one address. Spread them out.">
+          <span class="row">${house.map(p => avatar(p)).join('')}</span><span class="n">${house.length}</span><span class="tail"></span>
+          <span class="tip"><b>${house.length} at one address</b><br>Click to spread them out</span></button>`;
+      }
+    }
+    legs.innerHTML = legsHtml;
+  } else legs.innerHTML = '';
+  pins.innerHTML = html;
+  const rd = document.getElementById('radius');
+  if (S.tool === 'radius') {
+    const c = radiusCentre(); const px = { 2: 170, 5: 425, 10: 850 }[S.km];
+    rd.innerHTML = `<div class="radius" style="left:${c.x}%;top:${c.y}%;width:${px * 2}px;height:${px * 2}px"><b>${S.km} km</b></div>`;
+  } else rd.innerHTML = '';
+}
+const radiusCentre = () => { const p = PEOPLE.find(q => q.id === S.sel); return p ? { x: p.x, y: p.y, name: p.name.split(' ')[0] + '’s home' } : { x: 48, y: 58, name: 'the Madina campus' }; };
+
+function chip(id, key, label, val, disabled = false) {
+  const on = val !== 'all' && val != null;
+  return `<button type="button" class="chip" id="${id}" data-act="menu" data-id="${key}" data-on="${on}" ${disabled ? 'disabled' : ''} aria-haspopup="true" aria-expanded="${S.menu === key}">
+    <span class="k">${label}</span>${on ? `<b>${esc(val)}</b>` : ''}${icon('chev', 14)}</button>`;
+}
+function renderChips() {
+  const st = [['all', 'All'], ['active', 'Active', 'var(--ok)'], ['visitor', 'Visitor & new', 'var(--amb)'], ['inactive', 'Inactive', 'var(--gry)']];
+  const any = S.region || S.status !== 'all' || S.unit !== 'all' || S.age !== 'all';
+  document.getElementById('chips').innerHTML =
+    chip('c-region', 'region', 'Region', S.region ? byReg[S.region].name : null) +
+    chip('c-district', 'district', 'District', S.district ? byDist[S.district].name : null, !S.region) +
+    `<div class="stseg" role="group" aria-label="Status">${st.map(([k, l, c]) => `<button type="button" data-act="status" data-id="${k}" aria-pressed="${S.status === k}">${c ? `<span class="dot" style="background:${c}"></span>` : ''}${l}</button>`).join('')}</div>` +
+    chip('c-unit', 'unit', 'Unit', S.unit) + chip('c-age', 'age', 'Age group', S.age) +
+    (any ? `<button type="button" class="reset" data-act="reset">Reset</button>` : '');
+}
+function renderCrumbs() {
+  const c = [`<button type="button" data-act="home">Ghana</button>`];
+  if (S.region && S.level !== 'country') c.push(`<button type="button" data-act="toRegion">${byReg[S.region].name}</button>`);
+  if (S.district && S.level !== 'country') c.push(`<button type="button" data-act="toDistrict">${byDist[S.district].name}</button>`);
+  if (S.level === 'street') c.push(`<button type="button" aria-current="page">${byDist[S.district].place}</button>`);
+  document.getElementById('crumbs').innerHTML = c.join('<span class="sep" aria-hidden="true">/</span>');
+}
+function tb(act, ic, tip, pressed = null, disabled = false) {
+  return `<button type="button" data-act="${act}" aria-label="${tip}" ${pressed !== null ? `aria-pressed="${pressed}"` : ''} ${disabled ? 'disabled' : ''}>${icon(ic)}<span class="tip">${tip}</span></button>`;
+}
+function renderTools() {
+  const st = S.level === 'street', clerk = S.role === 'clerk';
+  document.getElementById('tools').innerHTML =
+    `<div class="tgrp">${tb('zin', 'plus', 'Zoom in', null, st || clerk && S.level === 'region')}${tb('zout', 'minus', 'Zoom out', null, S.level === 'country')}${tb('church', 'home', 'Fly to the church')}</div>
+     <div class="tgrp">${tb('layers', 'layers', 'Layers', S.menu === 'layers')}${tb('list', 'list', 'People in view', S.panel === 'list')}</div>
+     <div class="tgrp">${tb('radius', 'radius', 'Who lives near…', S.tool === 'radius', clerk)}${tb('area', 'area', 'Draw an area', S.tool === 'area', clerk)}${tb('tilt', 'cube', 'Explore in 3D', S.tilt, st)}</div>`;
+  const rb = document.getElementById('rbar');
+  rb.hidden = S.tool !== 'radius' || !st;
+  if (!rb.hidden) rb.innerHTML = `<span>Within</span><div class="seg" role="group" aria-label="Radius">${[2, 5, 10].map(k => `<button type="button" data-act="km" data-id="${k}" aria-pressed="${S.km === k}">${k} km</button>`).join('')}</div><span>of ${radiusCentre().name}</span><button type="button" class="x" data-act="clearTool" aria-label="Clear radius">${icon('x', 16)}</button>`;
+}
+function renderLegend() {
+  const L = document.getElementById('legend');
+  if (S.level === 'street') {
+    L.innerHTML = `<h5>Pins</h5>${Object.values(STATUS).map(s => `<div class="row"><span class="ring" style="border-color:${s.ring};border-style:${s.dash ? 'dashed' : 'solid'}"></span>${s.label}</div>`).join('')}
+      <div class="row"><span class="ring" style="border-color:var(--amb);border-style:dashed;border-radius:50%;background:rgb(217 119 6/.1)"></span>Dashed area = placed by locality, approximate</div>`;
+    return;
+  }
+  const ramp = S.dark ? RAMP_D : RAMP_L;
+  L.innerHTML = (S.shading ? `<h5>Members per region</h5><div class="ramp">${ramp.map(c => `<span style="background:${c}"></span>`).join('')}</div><div class="ticks"><span>1</span><span>10</span><span>50</span><span>100</span><span>500+</span></div>` : '')
+    + (S.density ? `<h5 style="margin-top:10px">Density (hex cells)</h5><div class="ramp">${['#fde8cf', '#fbc98f', '#f59e4a', '#d97706', '#9a4a06'].map(c => `<span style="background:${c}"></span>`).join('')}</div><div class="ticks"><span>5</span><span>more people</span></div><div class="row">Cells with fewer than 5 people are hidden.</div>` : '')
+    + `<div class="row" style="margin-top:8px">Counts under 5 show as “&lt;5”.</div>`;
+}
+function renderStrip() {
+  const el = document.getElementById('strip');
+  if (S.level === 'street') {
+    const v = S.role === 'clerk' ? 0 : visiblePeople().length, g = S.role === 'clerk' ? 0 : visibleGroup().length;
+    const hidden = PEOPLE.length - v;
+    el.innerHTML = `<span><b>${v}</b> in view</span><span>· <b>${g}</b> approximate (by locality)</span><span>· <b>${shown(9)}</b> in this district not placed</span>${hidden ? `<span>· ${hidden} hidden by ${S.role === 'leader' ? 'your unit scope' : 'filters'}</span>` : ''}<span class="sp">Schematic streets · real tiles in build</span>`;
+  } else {
+    el.innerHTML = `<span><b>${fmt(shown(TOTAL.exact))}</b> on the map</span><span>· <b>${fmt(shown(TOTAL.loc))}</b> placed by locality</span><span>· <b>${fmt(shown(TOTAL.none))}</b> not placed</span><span class="sp">Schematic boundaries · production uses official COD-AB shapes</span><button type="button" class="linkbtn" data-act="list">Show list</button>`;
+  }
+}
+
+// ---------- panel ----------
+function head(title, back) {
+  return `<button type="button" class="handle" data-act="snap" aria-label="Resize sheet"><span></span></button>
+  <div class="ph">${back ? `<button type="button" class="iconbtn" data-act="${back}" aria-label="Back">${icon('back')}</button>` : ''}<h2>${title}</h2><button type="button" class="iconbtn" data-act="close" aria-label="Close">${icon('x')}</button></div>`;
+}
+const pill = (st) => `<span class="pill" style="background:${STATUS[st].bg};color:${STATUS[st].fg}"><span class="dot" style="background:${STATUS[st].ring}"></span>${STATUS[st].label}</span>`;
+const row = (p, act = 'person') => `<li><button type="button" data-act="${act}" data-id="${p.id}" style="--ring:${STATUS[p.st].ring}">${avatar(p)}<span class="meta"><b>${esc(p.name)}</b><span>${p.no} · ${p.unit || 'No unit yet'}${p.approx ? ' · approximate' : ''}</span></span></button></li>`;
+function renderPanel() {
+  const el = document.getElementById('panel'); const narrow = app.classList.contains('narrow');
+  if (!S.panel && !narrow) { el.hidden = true; return; }
+  el.hidden = false;
+  el.className = 'panel snap-' + (S.panel ? S.snap : 'peek');
+  if (!S.panel) {
+    el.innerHTML = `<button type="button" class="handle" data-act="list" aria-label="Open list"><span></span></button><div class="pb" style="padding-top:4px">
+      <div style="display:flex;align-items:center;gap:10px"><div style="flex:1;font-size:14px"><b>${fmt(shown(TOTAL.exact))}</b> on the map<br><span style="color:var(--mfg);font-size:12px">${fmt(shown(TOTAL.loc))} by locality · ${fmt(shown(TOTAL.none))} not placed</span></div>
+      <button type="button" class="chip" data-act="list">${icon('list', 16)} Show list</button></div></div>`;
+    return;
+  }
+  let h = '';
+  if (S.panel === 'person') {
+    const p = ALL_PEOPLE.find(q => q.id === S.sel); const st = STATUS[p.st];
+    const canContact = S.role === 'admin' || (S.role === 'leader' && p.unit === 'Choir');
+    const house = p.house ? PEOPLE.filter(q => q.house === p.house && q.id !== p.id) : [];
+    h = head('Member', S.from || null) + `<div class="pb"><div class="who ${st.dash ? 'dash' : ''}" style="--ring:${st.ring}">${avatar(p)}<div><h3>${esc(p.name)}</h3><p>${p.no}</p>${pill(p.st)}</div></div>
+      <div class="actions">${p.minor ? `<button type="button" disabled>Contact via guardian</button>` : canContact ? `<a href="#" data-act="noop">${icon('phone', 16)} Call</a><a href="#" data-act="noop">${icon('chat', 16)} WhatsApp</a>` : `<button type="button" disabled>Contact hidden for your role</button>`}</div>
+      <dl class="facts">
+        <dt>Phone</dt><dd>${p.minor ? 'Under 18 · not shown' : canContact ? p.phone : '••• hidden'}</dd>
+        <dt>Locality</dt><dd>${p.approx ? p.loc : 'Madina Zongo'}</dd>
+        <dt>District</dt><dd>La Nkwantanang-Madina</dd>
+        <dt>Region</dt><dd>Greater Accra</dd>
+        <dt>Units</dt><dd>${p.unit || 'None yet'}</dd>
+        <dt>Age group</dt><dd>${p.age}</dd>
+        <dt>Date of birth</dt><dd>${S.role === 'admin' ? 'On profile (gated)' : 'Hidden for your role'}</dd>
+        <dt>Placed by</dt><dd>${p.approx ? `Locality centre · <span style="color:var(--amb)">approximate</span>` : `GhanaPost GPS ${p.gps} · exact`}</dd>
+        <dt>Family</dt><dd>${house.length ? house.map(q => `<button type="button" class="linkbtn" style="padding:0" data-act="person" data-id="${q.id}">${esc(q.name)}</button>`).join(', ') : '<span style="color:var(--mfg)">Household links come later</span>'}</dd>
+      </dl>
+      <div class="actions"><a href="#" class="primary" data-act="noop">Open profile</a>${p.approx ? '' : `<button type="button" data-act="near">${icon('radius', 16)} Within 2 km</button>`}</div>
+      <p class="note">Pins show the home location. Exact pins come from a GhanaPost GPS code or a dropped pin; others sit at the locality centre with a dashed ring.</p></div>`;
+  } else if (S.panel === 'group') {
+    const g = visibleGroup();
+    h = head(`${GROUP.name} · approximate`) + `<div class="pb"><p class="note" style="margin-top:0">These ${g.length} people gave a locality but no exact address, so they sit at its centre. Add a GhanaPost GPS code on their profile to place them exactly.</p><ul class="list" style="margin-top:12px">${g.map(p => row(p)).join('')}</ul></div>`;
+  } else if (S.panel === 'restricted') {
+    h = head('Counts only') + `<div class="pb"><p style="font-size:14px;line-height:1.5;margin:0">Your role sees how many members live in an area, not who they are or where exactly.</p><p class="note">Clerks keep counts, reports and exports. Faces, addresses and phone numbers on the map need the <b>person.location.read</b> permission.</p></div>`;
+  } else if (S.panel === 'list') {
+    if (S.level === 'country') {
+      const rs = REG.map(r => ({ r, n: shown(r.count) })).filter(x => x.n).sort((a, b) => b.n - a.n); const max = rs[0]?.n || 1;
+      h = head('Members by region') + `<div class="pb"><ul class="list">${rs.map(({ r, n }) => `<li><button type="button" data-act="region" data-id="${r.id}"><span class="meta"><b>${r.name}</b><span class="bar" style="width:${Math.max(4, n / max * 100)}%"></span></span><span class="cnt">${countLabel(n)}</span></button></li>`).join('')}</ul></div>`;
+    } else if (S.level === 'region') {
+      const ds = byReg[S.region].districts.map(d => ({ d, n: shown(d.count) })).filter(x => x.n).sort((a, b) => b.n - a.n); const max = ds[0]?.n || 1;
+      h = head(`${byReg[S.region].name} by district`) + `<div class="pb"><ul class="list">${ds.map(({ d, n }) => `<li><button type="button" data-act="cluster" data-id="${d.id}"><span class="meta"><b>${d.place}</b><span>${d.name}</span><span class="bar" style="width:${Math.max(4, n / max * 100)}%"></span></span><span class="cnt">${countLabel(n)}</span></button></li>`).join('')}</ul></div>`;
+    } else {
+      const v = S.role === 'clerk' ? [] : visiblePeople(), g = S.role === 'clerk' ? [] : visibleGroup();
+      h = head(`People in view · ${v.length + g.length}`) + `<div class="pb">${S.role === 'clerk' ? '<p class="note">Counts only for your role.</p>' : `<ul class="list">${v.map(p => row(p)).join('')}</ul>${g.length ? `<div class="grp"><h4>Approximate · ${GROUP.name}</h4><ul class="list">${g.map(p => row(p)).join('')}</ul></div>` : ''}`}</div>`;
+    }
+  } else if (S.panel === 'radius' || S.panel === 'area') {
+    const r = results(); const title = S.panel === 'radius' ? `Within ${S.km} km of ${radiusCentre().name}` : 'Inside the drawn area';
+    const grp = (lbl, c, desc, list, extra) => `<div class="grp"><h4><span class="dot" style="background:${c}"></span>${lbl}<span class="c">${list.length + extra}</span></h4><p>${desc}</p><div class="names">${list.slice(0, 6).map(p => `<button type="button" class="linkbtn" style="padding:0 4px 0 0" data-act="person" data-id="${p.id}">${esc(p.name)}</button>`).join(' · ')}${list.length + extra > 6 ? ` <span style="color:var(--mfg)">and ${list.length + extra - Math.min(6, list.length)} more</span>` : ''}</div></div>`;
+    h = head(title) + `<div class="pb"><div class="sumrow"><div><b>${r.exact.length + r.ex[0] + r.approx.length + r.ex[1]}</b><span>likely inside</span></div><div><b>${r.ex[2]}</b><span>can’t tell</span></div></div>
+      ${grp('Inside · exact address', 'var(--ok)', 'Pinned by GhanaPost GPS or a dropped pin.', r.exact, r.ex[0])}
+      ${grp('Probably inside · by locality', 'var(--amb)', 'Their locality centre falls inside; the home may not.', r.approx, r.ex[1])}
+      ${grp('Can’t tell · district only', 'var(--gry)', 'Only a district is known. Not on the map.', [], r.ex[2])}
+      <div class="actions"><button type="button" data-act="noop">Message these people</button><button type="button" data-act="noop">Export CSV</button></div>
+      <p class="note">Radius and area searches run on the server (PostGIS) over everyone you may see, not just the pins on screen. Results respect your role.</p></div>`;
+  }
+  el.innerHTML = h;
+}
+function results() {
+  const v = visiblePeople(), g = visibleGroup();
+  if (S.panel === 'radius') {
+    const c = radiusCentre(), rpx = { 2: 170, 5: 425, 10: 850 }[S.km];
+    const d = (p) => Math.hypot((p.x - c.x) / 100 * vp.w, (p.y - c.y) / 100 * vp.h);
+    const ex = { 2: [0, 0, 3], 5: [86, 31, 9], 10: [412, 97, 24] }[S.km].map(shown);
+    return { exact: v.filter(p => d(p) <= rpx), approx: d(GROUP) <= rpx ? g : [], ex };
+  }
+  const inside = (pt) => { let c = false; for (let i = 0, j = AREA.length - 1; i < AREA.length; j = i++) { const [xi, yi] = AREA[i], [xj, yj] = AREA[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
+  return { exact: v.filter(p => inside([p.x, p.y])), approx: [], ex: [0, 0, shown(4)] };
+}
+
+// ---------- menus ----------
+function renderMenu() {
+  const host = document.getElementById('menuHost');
+  if (!S.menu) { host.innerHTML = ''; return; }
+  const anchor = S.menu === 'layers' ? document.querySelector('[data-act=layers]') : document.querySelector(`[data-act=menu][data-id=${S.menu}]`);
+  if (!anchor) { host.innerHTML = ''; return; }
+  const a = anchor.getBoundingClientRect(), b = app.getBoundingClientRect();
+  let left = S.menu === 'layers' ? a.left - b.left - 270 : a.left - b.left; left = Math.max(8, Math.min(left, b.width - 268));
+  const top = S.menu === 'layers' ? a.top - b.top : a.bottom - b.top + 6;
+  const opt = (act, id, label, on, small = '') => `<button type="button" class="opt" role="menuitemradio" aria-checked="${on}" data-act="${act}" data-id="${esc(id)}">${label}${small ? `<small>${small}</small>` : ''}</button>`;
+  let inner = '';
+  if (S.menu === 'region') inner = opt('pickRegion', '', 'All of Ghana', !S.region) + [...REG].sort((x, y) => x.name.localeCompare(y.name)).map(r => opt('pickRegion', r.id, r.name, S.region === r.id, countLabel(shown(r.count)))).join('');
+  if (S.menu === 'district') inner = opt('pickDistrict', '', 'Whole region', !S.district) + byReg[S.region].districts.map(d => opt('pickDistrict', d.id, `${d.name}`, S.district === d.id, d.place)).join('') + `<p class="note" style="margin:6px">Concept shows districts with members. The real list has all 261.</p>`;
+  if (S.menu === 'unit') inner = opt('pickUnit', 'all', 'All units', S.unit === 'all') + UNITS.map(u => opt('pickUnit', u, u, S.unit === u)).join('');
+  if (S.menu === 'age') inner = opt('pickAge', 'all', 'All ages', S.age === 'all') + AGES.map(u => opt('pickAge', u, u, S.age === u)).join('');
+  if (S.menu === 'layers') {
+    const sw = (k, label, desc) => `<label class="sw"><span>${label}<br><small>${desc}</small></span><input type="checkbox" data-layer="${k}" ${S[k] ? 'checked' : ''}></label>`;
+    inner = sw('people', 'People', 'Pins, clusters and counts') + sw('shading', 'Area shading', 'Regions coloured by members') + sw('density', 'Density', 'Hex cells, for planting branches') + sw('dark', 'Dark map', 'Night style for the base map');
+  }
+  host.innerHTML = `<button type="button" class="scrim" data-act="closeMenu" aria-label="Close menu"></button><div class="menu" role="menu" style="left:${left}px;top:${top}px">${inner}</div>`;
+}
+function renderToast() { const t = document.getElementById('toast'); t.hidden = !S.toast; t.textContent = S.toast || ''; }
+let toastTimer; const toast = (m) => { S.toast = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => set({ toast: null }), 2600); };
+
+// ---------- navigation ----------
+function goRegion(id) { set({ level: id ? 'region' : 'country', region: id || null, district: null, panel: S.panel === 'list' ? 'list' : null, sel: null, tool: null, spider: false, menu: null }); }
+function goCluster(id) {
+  const d = byDist[id];
+  if (S.role === 'clerk') { set({ level: 'region', region: d.region, district: id, panel: 'restricted', snap: 'half', menu: null }); return; }
+  set({ level: 'region', region: d.region, district: id, menu: null, panel: null, sel: null });
+  setTimeout(() => set({ level: 'street', panel: S.panel === 'list' ? 'list' : null }), 650);
+}
+function openPerson(id, from) { set({ sel: id, panel: 'person', snap: 'half', from: from || null, tool: S.tool === 'area' ? null : S.tool, menu: null }); }
+function flyToPerson(id) {
+  const pulse = () => { S.pulse = id; openPerson(id); setTimeout(() => { if (S.pulse === id) set({ pulse: null }); }, 4000); };
+  if (S.level === 'street' && S.district === 'ga3') return pulse();
+  set({ level: 'region', region: 'ga', district: 'ga3', panel: null, sel: null, status: 'all', unit: 'all', age: 'all', menu: null });
+  setTimeout(() => { set({ level: 'street', spider: !!PEOPLE.find(p => p.id === id)?.house }); setTimeout(pulse, 500); }, 650);
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const id = t.dataset.id, act = t.dataset.act;
+  if (t.tagName === 'A') e.preventDefault();
+  switch (act) {
+    case 'region': goRegion(id); break;
+    case 'cluster': goCluster(id); break;
+    case 'home': set({ level: 'country', region: null, district: null, panel: S.panel === 'list' ? 'list' : null, sel: null, tool: null }); break;
+    case 'toRegion': set({ level: 'region', district: null, sel: null, tool: null, panel: S.panel === 'list' ? 'list' : null }); break;
+    case 'toDistrict': set({ level: 'region', sel: null, tool: null, panel: S.panel === 'list' ? 'list' : null }); break;
+    case 'zin':
+      if (S.level === 'country') goRegion('ga');
+      else if (S.level === 'region') goCluster(S.district || [...byReg[S.region].districts].sort((a, b) => b.count - a.count)[0].id);
+      break;
+    case 'zout':
+      if (S.level === 'street') set({ level: 'region', sel: null, tool: null, panel: null, spider: false });
+      else if (S.district) set({ district: null });
+      else set({ level: 'country', region: null, panel: null });
+      break;
+    case 'church': flyToChurch(); break;
+    case 'person': openPerson(id, S.panel === 'group' ? 'group' : S.panel === 'radius' ? 'radius' : null); break;
+    case 'group': set({ panel: 'group', snap: 'half', sel: null }); break;
+    case 'spider': set({ spider: true }); break;
+    case 'list': set({ panel: S.panel === 'list' ? null : 'list', snap: 'half', menu: null }); break;
+    case 'close': set({ panel: null, sel: null, tool: S.tool === 'area' ? null : S.tool }); break;
+    case 'snap': set({ snap: { peek: 'half', half: 'full', full: 'peek' }[S.snap] }); break;
+    case 'radius':
+      if (S.tool === 'radius') { set({ tool: null, panel: S.sel ? 'person' : null }); break; }
+      if (S.level !== 'street') { flyToChurch(() => set({ tool: 'radius', panel: 'radius' })); break; }
+      set({ tool: 'radius', panel: 'radius', snap: 'half' }); break;
+    case 'near': set({ tool: 'radius', km: 2, panel: 'radius', from: null }); break;
+    case 'km': set({ km: +id }); break;
+    case 'clearTool': set({ tool: null, panel: S.sel ? 'person' : null }); break;
+    case 'area':
+      if (S.tool === 'area') { set({ tool: null, panel: null }); break; }
+      if (S.level !== 'street') { flyToChurch(() => set({ tool: 'area', panel: 'area', sel: null })); break; }
+      set({ tool: 'area', panel: 'area', sel: null, snap: 'half' }); toast('Concept: a sample area is drawn. In the build you tap points to draw.'); break;
+    case 'tilt': set({ tilt: !S.tilt }); break;
+    case 'layers': set({ menu: S.menu === 'layers' ? null : 'layers' }); break;
+    case 'menu': set({ menu: S.menu === id ? null : id }); break;
+    case 'closeMenu': set({ menu: null }); break;
+    case 'pickRegion': goRegion(id); break;
+    case 'pickDistrict': if (!id) set({ district: null, level: 'region', menu: null }); else set({ district: id, level: 'region', menu: null, sel: null, tool: null }); break;
+    case 'pickUnit': set({ unit: id, menu: null, spider: false }); break;
+    case 'pickAge': set({ age: id, menu: null, spider: false }); break;
+    case 'status': set({ status: id, spider: false }); break;
+    case 'reset': set({ status: 'all', unit: 'all', age: 'all', level: 'country', region: null, district: null, panel: null, sel: null, tool: null }); break;
+    case 'noop': toast('Concept only: this opens the real profile or action in the build.'); break;
+  }
+});
+function flyToChurch(then) {
+  if (S.level === 'street' && S.district === 'ga3') { then?.(); return; }
+  set({ level: 'region', region: 'ga', district: 'ga3', panel: null, sel: null, tool: null, menu: null });
+  setTimeout(() => { set({ level: 'street' }); then && setTimeout(then, 450); }, 650);
+}
+document.addEventListener('change', (e) => {
+  const k = e.target.dataset?.layer; if (k) { S[k] = e.target.checked; S.menu = 'layers'; render(); }
+});
+document.getElementById('role').addEventListener('change', (e) => { set({ role: e.target.value, panel: null, sel: null, tool: null, level: S.level === 'street' && e.target.value === 'clerk' ? 'region' : S.level }); toast({ admin: 'Pastor / admin: sees everyone, with contact details.', leader: 'Unit leader: sees counts everywhere, but only Choir members as pins.', clerk: 'Clerk: sees counts only. No faces, addresses or phones.' }[e.target.value]); });
+document.getElementById('themeBtn').addEventListener('click', (e) => { set({ dark: !S.dark }); e.target.textContent = S.dark ? 'Light map' : 'Dark map'; });
+document.getElementById('phoneBtn').addEventListener('click', (e) => { document.body.classList.toggle('phone'); e.target.textContent = document.body.classList.contains('phone') ? 'Full width' : 'Phone frame'; setTimeout(measure, 50); });
+document.getElementById('listView').addEventListener('click', () => toast('Concept only: List is the Directory table you already have.'));
+
+// ---------- search ----------
+const q = document.getElementById('q'), searchBox = q.parentElement;
+let sugg = document.createElement('div'); sugg.className = 'sugg'; sugg.hidden = true; app.appendChild(sugg);
+const placeSugg = () => { const a = q.getBoundingClientRect(), b = app.getBoundingClientRect(); sugg.style.left = Math.max(8, a.left - b.left) + 'px'; sugg.style.top = (a.bottom - b.top + 6) + 'px'; sugg.style.width = Math.min(360, b.width - 16) + 'px'; };
+let hits = [];
+function runSearch() {
+  const s = q.value.trim().toLowerCase();
+  if (!s) { sugg.hidden = true; hits = []; return; }
+  const people = S.role === 'clerk' ? [] : ALL_PEOPLE.filter(p => (S.role !== 'leader' || p.unit === 'Choir') && (p.name.toLowerCase().includes(s) || p.no.toLowerCase().includes(s))).slice(0, 5).map(p => ({ kind: 'p', p }));
+  const places = [...REG.map(r => ({ kind: 'r', r })), ...DIST.map(d => ({ kind: 'd', d }))].filter(x => (x.r ? x.r.name : x.d.place + ' ' + x.d.name).toLowerCase().includes(s)).slice(0, 5);
+  hits = [...people, ...places]; S.hl = 0;
+  sugg.innerHTML = (people.length ? `<h4>People</h4>` + people.map((x, i) => `<button type="button" data-hit="${i}" style="--ring:${STATUS[x.p.st].ring}">${avatar(x.p)}<span>${esc(x.p.name)}</span><small>${x.p.no}${x.p.approx ? ' · approx.' : ''}</small></button>`).join('') : '')
+    + (places.length ? `<h4>Places</h4>` + places.map((x, i) => `<button type="button" data-hit="${people.length + i}"><span>${x.r ? x.r.name : x.d.place}</span><small>${x.r ? 'Region' : x.d.name}</small></button>`).join('') : '')
+    + (!hits.length ? `<p style="padding:8px;margin:0;font-size:13px;color:var(--mfg)">No people or places match “${esc(q.value)}”.${S.role === 'clerk' ? ' Your role searches places only.' : ''}</p>` : '');
+  placeSugg(); sugg.hidden = false; mark();
+}
+const mark = () => sugg.querySelectorAll('[data-hit]').forEach((b, i) => b.classList.toggle('hl', i === S.hl));
+function pick(i) {
+  const x = hits[i]; if (!x) return; sugg.hidden = true; q.blur();
+  if (x.kind === 'r') goRegion(x.r.id);
+  else if (x.kind === 'd') goCluster(x.d.id);
+  else if (x.p.approx) { flyToChurch(() => set({ panel: 'group' })); }
+  else flyToPerson(x.p.id);
+  q.value = x.kind === 'p' ? x.p.name : x.kind === 'r' ? x.r.name : x.d.place;
+}
+q.addEventListener('input', runSearch);
+q.addEventListener('focus', runSearch);
+q.addEventListener('keydown', (e) => {
+  if (sugg.hidden) return;
+  if (e.key === 'ArrowDown') { S.hl = Math.min(S.hl + 1, hits.length - 1); mark(); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { S.hl = Math.max(S.hl - 1, 0); mark(); e.preventDefault(); }
+  if (e.key === 'Enter') { pick(S.hl); e.preventDefault(); }
+  if (e.key === 'Escape') sugg.hidden = true;
+});
+sugg.addEventListener('mousedown', (e) => { const b = e.target.closest('[data-hit]'); if (b) { e.preventDefault(); pick(+b.dataset.hit); } });
+q.addEventListener('blur', () => setTimeout(() => { sugg.hidden = true; }, 120));
+
+// ---------- size ----------
+function measure() { vp.w = vpEl.clientWidth || 1000; vp.h = vpEl.clientHeight || 700; render(); }
+new ResizeObserver(measure).observe(vpEl);
+new ResizeObserver(() => { const n = app.clientWidth < 760; if (n !== app.classList.contains('narrow')) render(); }).observe(app);
+measure();
+</script>
+</body>
+</html>
